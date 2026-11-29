@@ -1,8 +1,8 @@
 /**
- * The site's social cards, 1200 × 630 PNGs rendered at build time: "Sabha
- * Docs" over a hairline, then the page's section and title. `og/[...slug].ts`
- * draws one per page and `og.png.ts` the site's own, with its description as
- * the title. This file is the cards' look; edit it freely.
+ * The site's social cards, 1200 × 630 PNGs rendered at build time: the
+ * logo's mark and "Sabha Docs" over a hairline, then the page's section and
+ * title. `og/[...slug].ts` draws one per page and `og.png.ts` the site's own,
+ * with its description as the title. This file is the cards' look; edit it freely.
  *
  * `@cloudflare/nimbus-docs/og` does the rest: it loads the fonts, fits text
  * to its lines by measuring it, and renders the PNG. To use another script,
@@ -11,6 +11,7 @@
  * The leading underscore keeps Astro from routing this file or `_fonts/`.
  */
 import { createCardRenderer, type CardNode, type CardTypography } from "@cloudflare/nimbus-docs/og";
+import { readFileSync } from "node:fs";
 import { root } from "astro:config/server";
 
 // The starter's light theme (src/styles/globals.css), in hex for Satori.
@@ -46,8 +47,13 @@ const el = (type: string, style: Style, children?: CardNode | (CardNode | undefi
   props: { style, children },
 });
 
+const MARK = `data:image/svg+xml;base64,${readFileSync(new URL("src/pages/og/_mark.svg", root)).toString("base64")}`;
+
 const Wordmark = (): CardNode =>
-  el("div", { display: "flex", fontFamily: "Inter", fontSize: 34, fontWeight: 500, letterSpacing: "-0.02em", color: FOREGROUND }, "Sabha Docs");
+  el("div", { display: "flex", alignItems: "center", gap: 16 }, [
+    { type: "img", props: { src: MARK, width: 44, height: 44 } },
+    el("div", { display: "flex", fontFamily: "Inter", fontSize: 34, fontWeight: 500, letterSpacing: "-0.02em", color: FOREGROUND }, "Sabha Docs"),
+  ]);
 
 async function card({ section, title, sizes }: { section?: string; title: string; sizes: number[] }): Promise<CardNode> {
   const heading = await renderer.fit(title, { width: COLUMN, sizes, lines: 3, style: TITLE });
