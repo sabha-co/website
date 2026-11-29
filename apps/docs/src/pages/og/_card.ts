@@ -2,8 +2,7 @@
  * The site's social cards, 1200 × 630 PNGs rendered at build time: the
  * logo's mark and "Sabha Docs" over a hairline, then the page's section and
  * title. `og/[...slug].ts` draws one per page and `og.png.ts` the site's own,
- * with its description as
- * the title. This file is the cards' look; edit it freely.
+ * with its description as the title. This file is the cards' look; edit it freely.
  *
  * `@cloudflare/nimbus-docs/og` does the rest: it loads the fonts, fits text
  * to its lines by measuring it, and renders the PNG. To use another script,
