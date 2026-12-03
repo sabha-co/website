@@ -45,7 +45,7 @@ When a card has blocks, Sabha reads the card's own words for search, previews an
 | `input` | A `label`, `dispatch_action: true`, an `element` and an optional `hint`. A `plain_text_input` sends its text on Enter (or Ctrl or ⌘ with Enter when `multiline`); any other control under a label sends as it does in a row. |
 | `actions` | Up to 25 of the controls below |
 
-Nothing in a card notifies anyone. A `user` or `channel` in rich text shows as a muted name, since its id is Slack's.
+Nothing in a card notifies anyone. A Sabha user id, in a `user` element or a mrkdwn `<@id>`, shows the person's name if they can read the channel, and a Sabha channel id shows its name if it's an open channel or forum, or the card's own. So a card can show back what its pickers sent. Anything else, Slack's ids included, shows as a muted "@someone" or "#channel".
 
 ### Controls
 
