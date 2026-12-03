@@ -1,6 +1,6 @@
 ---
 title: Cards and buttons
-description: Post cards in Slack's Block Kit, with tables, charts, and buttons, menus, pickers and fields people use in place.
+description: Post cards in Slack's Block Kit, with tables, charts, an agent's plan and steps, and buttons, menus, pickers and fields people use in place.
 sidebar:
   order: 6
 ---
@@ -44,6 +44,9 @@ When a card has blocks, Sabha reads the card's own words for search, previews an
 | `data_visualization` | A `title` and a `chart`: `bar`, `line` or `area` with 1 to 12 `series` over `axis_config.categories`, or `pie` with 1 to 12 `segments`. Each value is a number within 10^15 of zero, and each shows on hover. Up to 2 charts a message. |
 | `input` | A `label`, `dispatch_action: true`, an `element` and an optional `hint`. A `plain_text_input` sends its text on Enter (or Ctrl or ⌘ with Enter when `multiline`); any other control under a label sends as it does in a row. |
 | `actions` | Up to 25 of the controls below |
+| `task_card` | One step of an agent's work: `task_id`, `title`, `status` (`pending`, `in_progress`, `complete` or `error`), and optionally `details` and `output` (one `rich_text` each: what it did and what it found), up to 50 `sources` (`{ "type": "url", "url", "text" }`) and `hide_title`. Each status has its own mark. |
+| `plan` | A `title` over up to 50 task cards in `tasks`, each with its own `task_id`. It stays open while any step is pending or in progress, and folds to its title once every step is done or failed. |
+| `context_actions` | A quiet row of up to 5 `feedback_buttons` and `icon_button`s, under an answer |
 
 Nothing in a card notifies anyone. A Sabha user id, in a `user` element or a mrkdwn `<@id>`, shows the person's name if they can read the channel, and a Sabha channel id shows its name if it's an open channel or forum, or the card's own. So a card can show back what its pickers sent. Anything else, Slack's ids included, shows as a muted "@someone" or "#channel".
 
@@ -63,6 +66,8 @@ Nothing in a card notifies anyone. A Sabha user id, in a `user` element or a mrk
 | `users_select` | Optionally `initial_user` (a Sabha user id), `placeholder`, `confirm`. Searches the people who can read the channel. | `selected_user`, a Sabha user id |
 | `channels_select` | Optionally `initial_channel` (a Sabha channel id), `placeholder`, `confirm`. Searches the open channels and forums. | `selected_channel`, a Sabha channel id |
 | `conversations_select` | Optionally `initial_conversation`, `default_to_current_conversation`, `filter` (`include` of `public`, `private`, `im`, `mpim`; `exclude_bot_users`), `placeholder`, `confirm`. Searches the open channels and forums, and the closed channels and DMs the person is in. | `selected_conversation`, a Sabha channel id |
+| `feedback_buttons` | In `context_actions`: a `positive_button` and a `negative_button`, each with `text`, a `value` (the two different) and an optional `accessibility_label` | The `value` of the one pressed |
+| `icon_button` | In `context_actions`: `icon` (`trash`), `text` (shown on hover), and optionally `value`, `confirm`, `accessibility_label` and `visible_to_user_ids` (one or more Sabha user ids: only they see it, and a click from anyone else is refused) | Its `value` |
 | `multi_static_select`, `multi_users_select`, `multi_channels_select`, `multi_conversations_select` | As the single kinds, with a list to start on (`initial_options`, `initial_users` and so on) and an optional `max_selected_items`. Picks show as chips. | The whole set after each change, as `selected_options`, `selected_users`, `selected_channels` or `selected_conversations` |
 
 Every control sends as soon as something is picked; there's no submit button. A `confirm` asks the person to say yes in the card itself before the click is sent.
@@ -77,7 +82,7 @@ An image needs `alt_text`: it's what a screen reader says and what shows if the 
 
 Sabha follows Slack's limits (50 blocks, a unique `block_id` in the message, a unique `action_id` in its block) and keeps the card under 50,000 characters of JSON. A missing `block_id` or `action_id` is filled in for you; set your own if your code looks controls up by id.
 
-Anything Sabha doesn't support is refused rather than dropped: an `input` without `dispatch_action` or holding an email, URL or number field (Slack keeps those to modals), option groups, menus that load their options from your server (`external_select`), a date and time picker beside a section's text, an unknown key, a link that isn't `https`, or text over its limit. The answer is `422 validation_failed`, naming the path to what's wrong.
+Anything Sabha doesn't support is refused rather than dropped: an `input` without `dispatch_action` or holding an email, URL or number field (Slack keeps those to modals), option groups, menus that load their options from your server (`external_select`), an `alert` (Slack keeps it to modals), a date and time picker beside a section's text, an unknown key, a link that isn't `https`, or text over its limit. The answer is `422 validation_failed`, naming the path to what's wrong.
 
 In [forum](/features/forums/) posts, cards can only have links: a post is read long after a click would make sense.
 
@@ -90,6 +95,8 @@ Everyone in the channel sees the same card. When someone clicks:
 3. After about 15 seconds with neither, the controls come back with "No reply from *your app* yet. You can try again."
 
 A click isn't shown to anyone else. What the channel sees is whatever the app writes back, so **answer quickly, and show the result by editing the card**.
+
+A `context_actions` row is quieter: its buttons don't wait for an answer, and the feedback someone picked stays pressed for them while their page is open. Sabha doesn't keep that pick, so record it when the click arrives.
 
 If the app is removed, leaves the channel, or has neither a webhook nor a key that can connect, its controls show as disabled with the reason.
 
@@ -109,7 +116,7 @@ Sabha sends the app a `block_actions` event:
 }
 ```
 
-It's Slack's `block_actions`, with `message.id` where Slack has `message.ts`. `actions` holds the one control used, with Slack's field for what was picked in place of `value`: `selected_option` from a menu, overflow or radio button, `selected_options` from checkboxes or a multi-select, `selected_date`, `selected_time` or `selected_date_time` from a picker, `selected_user`, `selected_channel` or `selected_conversation` (or their plurals) from a picker of people, channels or conversations, and `value` from a text field. People, channels and conversations are Sabha ids.
+It's Slack's `block_actions`, with `message.id` where Slack has `message.ts`. `actions` holds the one control used, with Slack's field for what was picked in place of `value`: `selected_option` from a menu, overflow or radio button, `selected_options` from checkboxes or a multi-select, `selected_date`, `selected_time` or `selected_date_time` from a picker, `selected_user`, `selected_channel` or `selected_conversation` (or their plurals) from a picker of people, channels or conversations, `value` from a text field, and the `value` of the button pressed from feedback buttons. People, channels and conversations are Sabha ids.
 
 Sabha reads a button's `value` from the saved message, not from the browser. It checks that a choice was one of the card's options, that a person, channel or conversation is one the clicker may pick, and that a multi-select holds no more than `max_selected_items`. What the card starts on goes back with any change, even from someone who couldn't pick it themselves. That's all it checks. Treat `value` as untrusted: sign anything that authorises something sensitive, and enforce single use or expiry in the app.
 
@@ -138,6 +145,26 @@ curl -X PATCH "$API/messages/10" -H "Authorization: Bearer $KEY" -H "Content-Typ
 ```
 
 Fields you leave out keep their value. `"blocks": []` removes the card.
+
+## Show an agent's work
+
+An agent can show its steps as a `plan` while it works, then edit the message to the answer, with the finished plan above it and a feedback row below:
+
+```json
+[
+  { "type": "plan", "title": "Worked for 12s", "tasks": [
+    { "task_id": "search", "title": "Searched #incidents", "status": "complete",
+      "sources": [ { "type": "url", "url": "https://wiki.example.com/runbook", "text": "Deploy runbook" } ] },
+    { "task_id": "diff", "title": "Read the diff", "status": "complete" } ] },
+  { "type": "section", "text": { "type": "mrkdwn", "text": "The deploy failed because the *migrations* timed out." } },
+  { "type": "context_actions", "elements": [
+    { "type": "feedback_buttons", "action_id": "feedback",
+      "positive_button": { "text": { "type": "plain_text", "text": "👍" }, "value": "good", "accessibility_label": "Good answer" },
+      "negative_button": { "text": { "type": "plain_text", "text": "👎" }, "value": "bad", "accessibility_label": "Bad answer" } } ] }
+]
+```
+
+Make the plan's title the outcome once it's done, as here: it folds to that title with its step count, since the answer below is what people came for.
 
 ## An approval flow
 
