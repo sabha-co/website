@@ -1,11 +1,11 @@
 ---
 title: Cards and buttons
-description: Post cards in Slack's Block Kit, with buttons, menus and date pickers people use in place.
+description: Post cards in Slack's Block Kit, with tables, charts, and buttons, menus, pickers and fields people use in place.
 sidebar:
   order: 6
 ---
 
-An app's message can carry a card: headings, fields, text, images, and controls people use without leaving the channel. Cards are written in a subset of Slack's Block Kit, exactly as for Slack's `chat.postMessage`. A card that works here works the same in Slack.
+An app's message can carry a card: headings, fields, text, images, tables, charts, and controls people use without leaving the channel. Cards are written in a subset of Slack's Block Kit, exactly as for Slack's `chat.postMessage`. A card that works here works the same in Slack.
 
 When someone clicks, Sabha checks who they are and tells only the app that posted the card. **The app registers no URL for clicks.** They arrive like any other event, so an app on the WebSocket can run an approval flow from behind a home router.
 
@@ -33,14 +33,17 @@ When a card has blocks, Sabha reads the card's own words for search, previews an
 
 | Block | Holds |
 |---|---|
-| `section` | `text`, up to 10 `fields`, or both, and optionally one `accessory`: a button, menu, overflow, date picker or image |
+| `section` | `text`, up to 10 `fields`, or both, and optionally one `accessory`: an image or any control `actions` takes, except a date and time picker (as in Slack) |
 | `header` | Plain text, up to 150 characters |
 | `context` | Up to 10 small texts and images |
 | `image` | `image_url`, `alt_text`, and an optional `title` |
 | `rich_text` | Slack's rich text: sections, lists, quotes and code, with styles, links and emoji |
 | `markdown` | Standard Markdown, up to 12,000 characters across the message |
 | `divider` | A line |
-| `actions` | Up to 25 buttons, menus, overflows and date pickers |
+| `table` | Up to 100 `rows` of up to 20 cells, each `raw_text`, `raw_number` or `rich_text`. The first row is the header; a column of numbers lines up right. Optional `column_settings` per column: `align` and `is_wrapped`. A wide table scrolls inside the card. |
+| `data_visualization` | A `title` and a `chart`: `bar`, `line` or `area` with 1 to 12 `series` over `axis_config.categories`, or `pie` with 1 to 12 `segments`. Each value is a number within 10^15 of zero, and each shows on hover. Up to 2 charts a message. |
+| `input` | A `label`, `dispatch_action: true`, an `element` and an optional `hint`. A `plain_text_input` sends its text on Enter (or Ctrl or ⌘ with Enter when `multiline`); any other control under a label sends as it does in a row. |
+| `actions` | Up to 25 of the controls below |
 
 Nothing in a card notifies anyone. A `user` or `channel` in rich text shows as a muted name, since its id is Slack's.
 
@@ -53,8 +56,18 @@ Nothing in a card notifies anyone. A `user` or `channel` in rich text shows as a
 | `static_select` | 1 to 100 `options` of `{ text, value, description }`, and optionally `placeholder`, `initial_option`, `confirm` | The chosen option, as soon as it's chosen |
 | `overflow` | A "⋯" menu of 2 to 5 options. An option with a `url` opens it instead. | The chosen option |
 | `datepicker` | Optionally `initial_date` (`YYYY-MM-DD`), `placeholder`, `confirm` | `selected_date`, as soon as it's picked |
+| `timepicker` | Optionally `initial_time` (`HH:mm`), `timezone`, `placeholder`, `confirm` | `selected_time`, as soon as it's picked |
+| `datetimepicker` | Optionally `initial_date_time` (Unix seconds), `confirm`. Each reader sees it in their own time zone. | `selected_date_time`, in Unix seconds |
+| `radio_buttons` | 1 to 10 `options`, and optionally `initial_option`, `confirm` | `selected_option`, as soon as one is picked |
+| `checkboxes` | 1 to 10 `options`, and optionally `initial_options`, `confirm` | `selected_options`: every box ticked after the change |
+| `users_select` | Optionally `initial_user` (a Sabha user id), `placeholder`, `confirm`. Searches the people who can read the channel. | `selected_user`, a Sabha user id |
+| `channels_select` | Optionally `initial_channel` (a Sabha channel id), `placeholder`, `confirm`. Searches the open channels and forums. | `selected_channel`, a Sabha channel id |
+| `conversations_select` | Optionally `initial_conversation`, `default_to_current_conversation`, `filter` (`include` of `public`, `private`, `im`, `mpim`; `exclude_bot_users`), `placeholder`, `confirm`. Searches the open channels and forums, and the closed channels and DMs the person is in. | `selected_conversation`, a Sabha channel id |
+| `multi_static_select`, `multi_users_select`, `multi_channels_select`, `multi_conversations_select` | As the single kinds, with a list to start on (`initial_options`, `initial_users` and so on) and an optional `max_selected_items`. Picks show as chips. | The whole set after each change, as `selected_options`, `selected_users`, `selected_channels` or `selected_conversations` |
 
-A `confirm` asks the person to say yes in the card itself before the click is sent.
+Every control sends as soon as something is picked; there's no submit button. A `confirm` asks the person to say yes in the card itself before the click is sent.
+
+Everyone in the channel sees the same card, so a picker names a conversation it starts on only when everyone may see it: an open channel or forum, or the card's own conversation. Any other shows as "A private channel" or "A direct message".
 
 ### Images
 
@@ -64,7 +77,7 @@ An image needs `alt_text`: it's what a screen reader says and what shows if the 
 
 Sabha follows Slack's limits (50 blocks, a unique `block_id` in the message, a unique `action_id` in its block) and keeps the card under 50,000 characters of JSON. A missing `block_id` or `action_id` is filled in for you; set your own if your code looks controls up by id.
 
-Anything Sabha doesn't support is refused rather than dropped: inputs, time pickers, checkboxes, multi-selects, option groups, an unknown key, a link that isn't `https`, or text over its limit. The answer is `422 validation_failed`, naming the path to what's wrong.
+Anything Sabha doesn't support is refused rather than dropped: an `input` without `dispatch_action` or holding an email, URL or number field (Slack keeps those to modals), option groups, menus that load their options from your server (`external_select`), a date and time picker beside a section's text, an unknown key, a link that isn't `https`, or text over its limit. The answer is `422 validation_failed`, naming the path to what's wrong.
 
 In [forum](/features/forums/) posts, cards can only have links: a post is read long after a click would make sense.
 
@@ -96,9 +109,9 @@ Sabha sends the app a `block_actions` event:
 }
 ```
 
-It's Slack's `block_actions`, with `message.id` where Slack has `message.ts`. `actions` holds the one control used. A menu or overflow sends `selected_option` instead of `value`, and a date picker sends `selected_date`.
+It's Slack's `block_actions`, with `message.id` where Slack has `message.ts`. `actions` holds the one control used, with Slack's field for what was picked in place of `value`: `selected_option` from a menu, overflow or radio button, `selected_options` from checkboxes or a multi-select, `selected_date`, `selected_time` or `selected_date_time` from a picker, `selected_user`, `selected_channel` or `selected_conversation` (or their plurals) from a picker of people, channels or conversations, and `value` from a text field. People, channels and conversations are Sabha ids.
 
-Sabha reads a button's `value` from the saved message, not from the browser, and checks that a menu's choice was one of its options. That's all it checks. Treat `value` as untrusted: sign anything that authorises something sensitive, and enforce single use or expiry in the app.
+Sabha reads a button's `value` from the saved message, not from the browser. It checks that a choice was one of the card's options, that a person, channel or conversation is one the clicker may pick, and that a multi-select holds no more than `max_selected_items`. What the card starts on goes back with any change, even from someone who couldn't pick it themselves. That's all it checks. Treat `value` as untrusted: sign anything that authorises something sensitive, and enforce single use or expiry in the app.
 
 Each person can click 30 times a minute.
 
