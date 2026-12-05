@@ -1,0 +1,128 @@
+---
+// The company brain panel: one change to a page, from the ask in chat to an
+// answer in another channel. Without the script, or with reduced motion, it
+// shows the last step; with it, the steps play once as the panel scrolls in.
+import AgentIcon from "./AgentIcon.astro";
+---
+
+<div class="home-panel home-row-panel home-brain" data-brain-loop data-step="4" aria-hidden="true">
+  <div class="home-card home-brain-page">
+    <div class="home-brain-head">
+      <span class="home-eyebrow">Company brain · People</span>
+      <span class="home-brain-swap">
+        <span class="home-brain-tag home-brain-tag--waiting" data-on="2">Change waiting</span>
+        <span class="home-brain-tag" data-on="3 4">Edited today</span>
+      </span>
+    </div>
+    <div class="home-brain-title">Time off</div>
+    <div class="home-brain-swap">
+      <p data-on="1 2">Book time off in the calendar and tell your team a week ahead. New hires get 15 days a year.</p>
+      <p data-on="3 4">Book time off in the calendar and tell your team a week ahead. <strong>From January, everyone gets 20 days a year.</strong></p>
+    </div>
+    <div class="home-brain-swap home-brain-foot">
+      <span data-on="1 2">Confirmed by Priya · 12 March</span>
+      <span data-on="3 4">Priya confirmed · from #people · today</span>
+    </div>
+  </div>
+
+  <div class="home-brain-chats">
+    <div class="home-card home-brain-chat" data-on="1">
+      <div class="home-card-title"># people</div>
+      <div class="home-brain-chat-body">
+        <div class="home-msg home-msg--small">
+          <span class="home-av home-av--sm home-av--priya"></span>
+          <div><div class="home-msg-name">Priya</div><p><strong>@Sabha Agent</strong> from January everyone gets 20 days. Can you update Time off?</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-card home-brain-chat" data-on="2">
+      <div class="home-card-title"># people</div>
+      <div class="home-brain-chat-body">
+        <div class="home-msg home-msg--small">
+          <AgentIcon size="sm" />
+          <div class="home-msg-body">
+            <div class="home-msg-name">Sabha Agent</div>
+            <p>Done. I changed the line on Time off.</p>
+            <div class="home-brain-change">
+              <p class="home-brain-change-title">Sabha Agent changed 1 line on <u>Time off</u>. Confirm it to put it to use.</p>
+              <div class="home-brain-diff">
+                <span class="home-brain-diff-del">− New hires get 15 days a year.</span>
+                <span class="home-brain-diff-add">+ From January, everyone gets 20 days a year.</span>
+              </div>
+              <div class="home-brain-actions">
+                <span class="home-chip home-chip--ink">Confirm</span>
+                <span class="home-chip">Edit</span>
+                <span class="home-chip home-chip--quiet">Not now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-card home-brain-chat" data-on="3">
+      <div class="home-card-title"># people</div>
+      <div class="home-brain-chat-body">
+        <div class="home-msg home-msg--small">
+          <AgentIcon size="sm" />
+          <div class="home-msg-body">
+            <div class="home-msg-name">Sabha Agent</div>
+            <div class="home-brain-change home-brain-change--done">
+              <div>
+                <p class="home-brain-change-title">Priya confirmed Sabha Agent's change to <u>Time off</u>.</p>
+                <p class="home-brain-change-note">Sabha Agent answers from it now</p>
+              </div>
+              <span class="home-chip">Open page</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-card home-brain-chat" data-on="4">
+      <div class="home-card-title"># general</div>
+      <div class="home-brain-chat-body">
+        <div class="home-msg home-msg--small">
+          <span class="home-av home-av--sm home-av--leo"></span>
+          <div><div class="home-msg-name">Leo</div><p><strong>@Sabha Agent</strong> how many holiday days do I get?</p></div>
+        </div>
+        <div class="home-msg home-msg--small">
+          <AgentIcon size="sm" />
+          <div class="home-msg-body">
+            <div class="home-msg-name">Sabha Agent</div>
+            <p>20 days a year, from January. Tell your team a week ahead.</p>
+            <div class="home-checked">
+              <span class="home-tool">↗ Time off</span>
+              <span>by People · confirmed today</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIRST_STEP_MS = 1500;
+  const STEP_MS = 3000;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reducedMotion && "IntersectionObserver" in window) {
+    for (const panel of document.querySelectorAll<HTMLElement>("[data-brain-loop]")) {
+      panel.dataset.step = "1";
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          [2, 3, 4].forEach((step, index) => {
+            setTimeout(() => (panel.dataset.step = String(step)), FIRST_STEP_MS + STEP_MS * index);
+          });
+        },
+        { threshold: 0.35 },
+      );
+      observer.observe(panel);
+    }
+  }
+</script>

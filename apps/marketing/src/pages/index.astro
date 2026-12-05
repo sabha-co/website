@@ -1,6 +1,7 @@
 ---
 import Marketing from "../layouts/Marketing.astro";
 import AgentIcon from "../components/AgentIcon.astro";
+import BrainLoop from "../components/BrainLoop.astro";
 import { GITHUB_URL, SIGN_UP_PATH, SITE_URL } from "@sabha/theme/site";
 import "../styles/home.css";
 
@@ -124,9 +125,7 @@ const connections = ["GitHub", "Linear", "Jira", "Notion", "Sentry"];
 
   <section class="landing-section">
     <div class="landing-inner home-row">
-      <div class="home-panel home-row-panel home-brain" aria-hidden="true">
-        <img class="home-shot home-shot--page" src="/_site/screenshots/home-brain.webp" width="1400" height="1250" alt="" loading="lazy" />
-      </div>
+      <BrainLoop />
       <div class="home-row-text">
         <span class="landing-label">COMPANY BRAIN</span>
         <h2>The company brain, written as a wiki by your team.</h2>
