@@ -1,0 +1,61 @@
+---
+// A face in the product pictures: a coloured tile with a simple robot face,
+// like the demo workspace's uploaded avatars. "agent" is the agent's own
+// avatar from the app (users/avatars/agent.svg): a tile with two tall eyes.
+interface Props {
+  color: string;
+  face?: "visor" | "dots" | "cross" | "grill" | "agent";
+  class?: string;
+  [attribute: `data-${string}`]: string;
+}
+
+const { color, face = "dots", class: className, ...attributes } = Astro.props;
+---
+
+<svg class:list={["face-avatar", className]} viewBox="0 0 40 40" aria-hidden="true" {...attributes}>
+  <rect width="40" height="40" rx={face === "agent" ? 10 : 9} fill={color} />
+  {face === "agent" && (
+    <>
+      <rect x="11.6" y="15" width="5.6" height="10" rx="2.8" fill="#fff" />
+      <rect x="22.8" y="15" width="5.6" height="10" rx="2.8" fill="#fff" />
+    </>
+  )}
+  {face === "visor" && (
+    <>
+      <rect x="6" y="11" width="28" height="13" rx="6.5" fill="#1d1d2b" />
+      <circle cx="14" cy="17.5" r="3" fill="#fff" />
+      <circle cx="26" cy="17.5" r="3" fill="#fff" />
+      <path d="M16 30h8" stroke="#1d1d2b" stroke-width="2" stroke-linecap="round" />
+    </>
+  )}
+  {face === "dots" && (
+    <>
+      <circle cx="14" cy="17" r="2.6" fill="#1d1d2b" />
+      <circle cx="26" cy="17" r="2.6" fill="#1d1d2b" />
+      <path d="M14 26c3.5 3 8.5 3 12 0" stroke="#1d1d2b" stroke-width="2.2" fill="none" stroke-linecap="round" />
+    </>
+  )}
+  {face === "cross" && (
+    <>
+      <path d="M11 14l5 5M16 14l-5 5M24 14l5 5M29 14l-5 5" stroke="#1d1d2b" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M15 28h10" stroke="#1d1d2b" stroke-width="2.2" stroke-linecap="round" />
+    </>
+  )}
+  {face === "grill" && (
+    <>
+      <rect x="6" y="12" width="28" height="7" rx="2" fill="#1d1d2b" />
+      <path d="M11 15.5h4M25 15.5h4" stroke="#f5f5f5" stroke-width="2" stroke-linecap="round" />
+      <rect x="11" y="24" width="18" height="6" rx="2" fill="#1d1d2b" />
+      <path d="M15 24v6M20 24v6M25 24v6" stroke={color} stroke-width="1.5" />
+    </>
+  )}
+</svg>
+
+<style>
+  .face-avatar {
+    display: block;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+  }
+</style>

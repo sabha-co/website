@@ -19,6 +19,10 @@
 	// the zone's URL Rewrite Rule clears its query string before routing.
 	"routes": [
 		{ "pattern": "next.sabha.co/", "zone_name": "sabha.co" },
+		// The second homepage under review. Exact paths only: "/1*" would also
+		// claim the workspace paths ("/1000001/…") Rails serves on this host.
+		{ "pattern": "next.sabha.co/1", "zone_name": "sabha.co" },
+		{ "pattern": "next.sabha.co/1/*", "zone_name": "sabha.co" },
 		{ "pattern": "next.sabha.co/about*", "zone_name": "sabha.co" },
 		{ "pattern": "next.sabha.co/changelog*", "zone_name": "sabha.co" },
 		{ "pattern": "next.sabha.co/terms*", "zone_name": "sabha.co" },

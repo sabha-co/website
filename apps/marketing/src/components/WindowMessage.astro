@@ -1,0 +1,51 @@
+---
+// One message in the homepage's product window. The window's script builds
+// new ones with the same classes.
+import AppIcon from "./AppIcon.astro";
+import FaceAvatar from "./FaceAvatar.astro";
+import { people, pages, type Message, type PersonKey } from "./hero-window-data";
+
+interface Props {
+  message: Message;
+  thread?: { id: string; count: number; last: string; repliers: PersonKey[] };
+}
+
+const { message, thread } = Astro.props;
+const person = people[message.by];
+---
+
+<div class="sk-app-msg">
+  <FaceAvatar color={person.color} face={person.face} class="sk-app-avatar" />
+  <div class="sk-app-msg-body">
+    <div class="sk-app-msg-meta">
+      <strong>{person.name}</strong>
+      {person.admin && <AppIcon name="crown" class="sk-app-crown" />}
+      {person.face === "agent" && <span class="sk-app-tag">Agent</span>}
+      <time>{message.time}</time>
+    </div>
+    <p>
+      {message.mention && (
+        <span class="sk-app-mention"><FaceAvatar color={people.agent.color} face="agent" />Sabha Agent</span>
+      )}
+      {message.mention && " "}
+      {message.text}
+    </p>
+    {message.sources && (
+      <div class="sk-app-sources">
+        {message.sources.map((key) => (
+          <button type="button" class="sk-app-source" data-page={key}>{pages[key].title}</button>
+        ))}
+      </div>
+    )}
+    <slot />
+    {thread && (
+      <button type="button" class="sk-app-replies" data-open-thread={thread.id}>
+        <span class="sk-app-replies-faces">
+          {thread.repliers.map((key) => <FaceAvatar color={people[key].color} face={people[key].face} />)}
+        </span>
+        <b>{thread.count} {thread.count === 1 ? "reply" : "replies"}</b>
+        <span>Last reply {thread.last}</span>
+      </button>
+    )}
+  </div>
+</div>

@@ -1,0 +1,990 @@
+/* The product window on the /1 homepage: the app's own layout and colours
+   (sabha-ai colors.css, the rust accent and the contrast sidebar), set in
+   the app's Instrument Sans. */
+
+.sk-window-wrap {
+  position: relative;
+  width: min(1240px, 100%);
+  margin-top: 44px;
+}
+
+.sk-app {
+  --app-accent: #b04a22;
+  --app-accent-lift: #e0855a;
+  --app-accent-bg: #f8ede8;
+  --app-rail: oklch(17.5% 0.009 277);
+  --app-side: oklch(21% 0.01 277);
+  --app-side-hover: oklch(26.5% 0.013 273);
+  --app-side-text: oklch(88% 0.01 263);
+  --app-side-muted: oklch(73% 0.017 263);
+  --app-ink: oklch(20.4% 0.007 258);
+  --app-muted: oklch(50.4% 0.018 257);
+  --app-subtle: oklch(62% 0.018 256);
+  --app-line: oklch(93% 0.004 258);
+  --app-line-strong: oklch(88% 0.006 258);
+
+  position: relative;
+  display: flex;
+  height: 660px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--app-ink);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgb(16 14 50 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.sk-app button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sk-app .face-avatar {
+  border-radius: 9px;
+}
+
+/* Rail */
+
+.sk-app-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 64px;
+  padding: 14px 0 12px;
+  background: var(--app-rail);
+  color: var(--app-side-muted);
+}
+
+.sk-app-workspace {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: #dd6b3e;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sk-app-rail-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 18px;
+}
+
+.sk-app .sk-app-rail-item[data-go] {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-side-muted);
+  font-size: 18px;
+}
+
+.sk-app .sk-app-rail-item[data-go]:hover {
+  color: #fff;
+}
+
+.sk-app-rail-item small {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sk-app .sk-app-rail-item[aria-pressed="true"] {
+  color: #fff;
+}
+
+.sk-app-rail-item[aria-pressed="true"] .app-icon {
+  box-sizing: content-box;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--app-side-hover);
+}
+
+.sk-app-rail-item--end {
+  margin-top: auto;
+}
+
+.sk-app-dot {
+  position: absolute;
+  top: -1px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-accent-lift);
+}
+
+.sk-app-count {
+  position: absolute;
+  top: -5px;
+  right: -2px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 8px;
+  background: var(--app-accent-lift);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+
+.sk-app-me {
+  position: relative;
+}
+
+.sk-app-me .face-avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.sk-app-me::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--app-rail);
+  border-radius: 50%;
+  background: #3fae6b;
+}
+
+/* Sidebar */
+
+.sk-app-sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 232px;
+  padding: 14px 10px;
+  background: var(--app-side);
+  color: var(--app-side-text);
+}
+
+.sk-app-sidebar-head {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 12px;
+}
+
+.sk-app-sidebar-head strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sk-app-sidebar-head strong .app-icon {
+  font-size: 10px;
+}
+
+.sk-app-sidebar-head span {
+  font-size: 12px;
+  color: var(--app-side-muted);
+}
+
+.sk-app-side-link,
+.sk-app-side-channel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  text-align: left;
+}
+
+.sk-app-side-link .app-icon {
+  font-size: 15px;
+  color: var(--app-side-muted);
+}
+
+.sk-app-side-link kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 11px;
+  color: var(--app-side-muted);
+}
+
+.sk-app-side-channel i {
+  width: 15px;
+  font-style: normal;
+  text-align: center;
+  color: var(--app-side-muted);
+}
+
+.sk-app .sk-app-side-channel {
+  color: var(--app-side-text);
+}
+
+.sk-app .sk-app-side-channel:hover {
+  background: var(--app-side-hover);
+}
+
+.sk-app .sk-app-side-channel[aria-pressed="true"] {
+  background: var(--app-side-hover);
+  color: var(--app-accent-lift);
+  font-weight: 600;
+}
+
+.sk-app-side-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 4px;
+  padding: 0 8px;
+  color: var(--app-side-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sk-app-side-label .app-icon {
+  font-size: 9px;
+}
+
+.sk-app-side-actions {
+  margin-left: auto;
+  letter-spacing: 0;
+}
+
+/* Sections: Home holds the channels and threads, Wiki its pages. */
+
+.sk-app[data-section="wiki"] :is(.sk-app-sidebar:not(.sk-app-wiki-side), .sk-app-channel, .sk-app-panel),
+.sk-app:not([data-section="wiki"]) :is(.sk-app-wiki-side, .sk-app-wiki) {
+  display: none;
+}
+
+.sk-app-wiki-side .app-icon {
+  flex: none;
+  font-size: 15px;
+  color: var(--app-side-muted);
+}
+
+.sk-app-side-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-app-draft {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--app-accent-lift);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sk-app-draft[hidden] {
+  display: none;
+}
+
+.sk-app-wiki {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.sk-app-wiki-page {
+  max-width: 640px;
+  padding: 22px 32px;
+}
+
+/* Only narrow windows, which hide the rail, need a way back from the wiki. */
+.sk-app .sk-app-head .sk-app-wiki-back {
+  display: none;
+}
+
+.sk-app-wiki-draft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #f2d9cd;
+  border-radius: 10px;
+  background: var(--app-accent-bg);
+  font-size: 13.5px;
+}
+
+.sk-app-wiki-draft p {
+  margin: 0;
+}
+
+.sk-app-wiki-draft .sk-app-confirm {
+  margin-left: auto;
+}
+
+.sk-app-wiki-draft[hidden] {
+  display: none;
+}
+
+/* Channel and thread */
+
+.sk-app-channel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sk-app-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sk-app-pane[hidden],
+.sk-app-view[hidden] {
+  display: none;
+}
+
+.sk-app-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 54px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--app-line);
+  white-space: nowrap;
+}
+
+.sk-app-head strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.sk-app-topic {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.sk-app-stack {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--app-line);
+  border-radius: 9px;
+}
+
+.sk-app-stack .face-avatar {
+  width: 22px;
+  height: 22px;
+  margin-right: -5px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.sk-app-stack b {
+  margin-left: 10px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.sk-app-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Messages sit at the bottom, like a channel that has been going a while. */
+.sk-app-log > :first-child {
+  margin-top: auto;
+}
+
+.sk-app-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--app-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sk-app-day::before,
+.sk-app-day::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--app-line);
+}
+
+.sk-app-day span {
+  padding: 2px 10px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+}
+
+.sk-app-msg {
+  display: flex;
+  gap: 12px;
+}
+
+.sk-app-msg .sk-app-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.sk-app-msg-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sk-app-msg-body > p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.sk-app-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sk-app-msg-meta strong {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.sk-app-msg-meta time {
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.sk-app-crown {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+.sk-app-tag {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--app-accent-bg);
+  color: var(--app-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sk-app-mention {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+  vertical-align: bottom;
+}
+
+.sk-app-mention .face-avatar {
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+}
+
+.sk-app-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.sk-app .sk-app-source {
+  padding: 2px 9px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 7px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.sk-app .sk-app-source::before {
+  content: "↗ ";
+  color: var(--app-accent);
+}
+
+.sk-app .sk-app-source:hover {
+  border-color: var(--app-accent);
+}
+
+.sk-app .sk-app-replies {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--app-line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.sk-app .sk-app-replies:hover {
+  border-color: var(--app-line-strong);
+  background: oklch(98% 0.002 258);
+}
+
+.sk-app-replies b {
+  color: var(--app-accent);
+  font-weight: 600;
+}
+
+.sk-app-replies span:last-child {
+  color: var(--app-muted);
+}
+
+.sk-app-replies-faces {
+  display: flex;
+}
+
+.sk-app-replies-faces .face-avatar {
+  width: 20px;
+  height: 20px;
+  margin-right: -4px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.sk-app .sk-app-replies--waiting {
+  padding-left: 10px;
+  color: var(--app-muted);
+  animation: sk-app-breathe 1.2s ease-in-out infinite;
+}
+
+.sk-app-msg--new {
+  animation: sk-app-rise 260ms ease-out;
+}
+
+@keyframes sk-app-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes sk-app-breathe {
+  50% { opacity: 0.55; }
+}
+
+.sk-app-typing,
+.sk-app-tip {
+  align-self: center;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: oklch(96.5% 0.003 258);
+  color: var(--app-muted);
+  font-size: 12.5px;
+}
+
+.sk-app-typing {
+  animation: sk-app-breathe 1.2s ease-in-out infinite;
+}
+
+/* Composer */
+
+.sk-app-composer {
+  flex: none;
+  margin: 0 18px 16px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 12px;
+}
+
+.sk-app-composer:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-accent-bg);
+}
+
+.sk-app-composer input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px 4px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--app-ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.sk-app-composer input::placeholder {
+  color: var(--app-subtle);
+}
+
+.sk-app-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 8px 8px 14px;
+  color: var(--app-muted);
+  font-size: 16px;
+}
+
+.sk-app .sk-app-send {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: oklch(96.5% 0.003 258);
+  color: var(--app-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.sk-app-composer:focus-within .sk-app-send {
+  background: var(--app-accent);
+  color: #fff;
+}
+
+/* Thread panel */
+
+.sk-app-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 380px;
+  border-left: 1px solid var(--app-line);
+  background: #fff;
+}
+
+.sk-app[data-panel="closed"] .sk-app-panel {
+  display: none;
+}
+
+.sk-app-panel-head {
+  gap: 6px;
+}
+
+.sk-app-in {
+  color: var(--app-muted);
+  font-size: 15px;
+}
+
+.sk-app-in b {
+  color: var(--app-accent);
+  font-weight: 600;
+}
+
+.sk-app-head-icon {
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--app-muted);
+}
+
+.sk-app .sk-app-close,
+.sk-app .sk-app-back {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.sk-app .sk-app-back {
+  margin-left: -8px;
+  font-size: 16px;
+}
+
+.sk-app .sk-app-back[hidden] {
+  display: none;
+}
+
+.sk-app .sk-app-close:hover,
+.sk-app .sk-app-back:hover {
+  background: oklch(96.5% 0.003 258);
+  color: var(--app-ink);
+}
+
+.sk-app-views {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sk-app-views .sk-app-log {
+  flex: none;
+  min-height: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.sk-app-reply-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.sk-app-reply-count::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--app-line);
+}
+
+/* The page the agent drafted, waiting for a yes */
+
+.sk-app-proposal {
+  align-self: stretch;
+  margin-top: 6px;
+  border: 1px solid var(--app-line-strong);
+  border-left: 3px solid var(--app-accent);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sk-app-proposal [data-when] {
+  display: none;
+}
+
+.sk-app-proposal[data-state="waiting"] [data-when="waiting"],
+.sk-app-proposal[data-state="confirmed"] [data-when="confirmed"] {
+  display: revert;
+}
+
+.sk-app-proposal-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--app-line);
+  background: oklch(98.5% 0.002 258);
+}
+
+.sk-app-proposal-head p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.sk-app-proposal-head strong {
+  font-weight: 650;
+}
+
+.sk-app-proposal[data-state="confirmed"] .sk-app-proposal-head {
+  background: oklch(97% 0.02 150);
+}
+
+.sk-app .sk-app-proposal-note {
+  margin-top: 3px;
+  color: var(--app-muted);
+  font-size: 12.5px;
+}
+
+.sk-app .sk-app-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-accent);
+  font-weight: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sk-app-proposal-body {
+  max-height: 168px;
+  padding: 10px 14px;
+  overflow-y: auto;
+  font-size: 13.5px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.sk-app-proposal-body[contenteditable="plaintext-only"] {
+  background: #fffdf3;
+  box-shadow: inset 0 0 0 2px #f2d27a;
+}
+
+.sk-app-proposal-body h4,
+.sk-app-page-body h4 {
+  margin: 8px 0 2px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.sk-app-proposal-body p,
+.sk-app-page-body p {
+  margin: 0 0 6px;
+}
+
+.sk-app-proposal-body ul,
+.sk-app-page-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sk-app-proposal-from {
+  color: var(--app-muted);
+}
+
+.sk-app-proposal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--app-line);
+}
+
+.sk-app .sk-app-confirm,
+.sk-app .sk-app-edit {
+  padding: 5px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.sk-app .sk-app-confirm {
+  border: 1px solid var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
+}
+
+.sk-app .sk-app-edit {
+  border: 1px solid var(--app-line-strong);
+  background: #fff;
+}
+
+.sk-app .sk-app-quiet {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.sk-app .sk-app-quiet:hover {
+  color: var(--app-ink);
+}
+
+/* A wiki page opened from an answer */
+
+.sk-app-page {
+  padding: 18px 22px;
+}
+
+.sk-app-page-kicker {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sk-app-page h3 {
+  margin: 4px 0 10px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.sk-app-page-body {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.sk-app-page-by {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--app-line);
+  color: var(--app-muted);
+  font-size: 12.5px;
+}
+
+/* Smaller windows drop the sidebar, then the rail; the thread opens over
+   the channel instead of beside it. */
+
+@media (max-width: 1180px) {
+  .sk-app-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .sk-app-rail {
+    display: none;
+  }
+
+  .sk-app-panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(400px, 100%);
+    box-shadow: -20px 0 40px rgb(16 14 50 / 0.18);
+  }
+
+  .sk-app-topic {
+    display: none;
+  }
+
+  .sk-app .sk-app-head .sk-app-wiki-back {
+    display: grid;
+  }
+
+  .sk-app-wiki-page {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sk-app {
+    height: 560px;
+  }
+
+  .sk-app-head {
+    padding: 0 14px;
+  }
+
+  .sk-app-log {
+    padding: 14px;
+  }
+
+  /* 16px keeps iOS from zooming into the field. */
+  .sk-app-composer input {
+    font-size: 16px; /* off-scale: iOS input floor */
+  }
+}

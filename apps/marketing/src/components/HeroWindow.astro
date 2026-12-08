@@ -1,0 +1,474 @@
+---
+// The homepage's product window: the app as it looks (rail, sidebar, channel,
+// thread), and it works. Ask the agent in a channel and it answers in a
+// thread from the wiki; the page it drafted waits for someone to confirm it,
+// in the thread or in the Wiki section of the rail.
+import AppIcon from "./AppIcon.astro";
+import FaceAvatar from "./FaceAvatar.astro";
+import WindowMessage from "./WindowMessage.astro";
+import { AGENT_COLOR, channels, pages, parentOf, people, repliersOf, threads } from "./hero-window-data";
+import "@sabha/theme/fonts.css";
+import "../styles/sketchbook-window.css";
+
+const suggestions = [
+  "how do customers get status updates?",
+  "what's our refund rule?",
+  "when is the next maintenance window?",
+];
+
+const threadInfo = (id: string) => ({ id, count: threads[id].replies.length, last: threads[id].last, repliers: repliersOf(id) });
+const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[key]);
+---
+
+<div class="sk-window-wrap">
+  <div class="sk-app" data-app data-section="home" data-channel="support" data-panel="open">
+    <nav class="sk-app-rail" aria-label="Sections in the demo">
+      <span class="sk-app-workspace">D</span>
+      <button type="button" class="sk-app-rail-item" data-go="home" aria-pressed="true"><AppIcon name="home" /><small>Home</small></button>
+      <span class="sk-app-rail-item"><AppIcon name="messages" /><small>DMs</small><i class="sk-app-dot"></i></span>
+      <span class="sk-app-rail-item"><AppIcon name="mentions" /><small>Activity</small><i class="sk-app-count">3</i></span>
+      <button type="button" class="sk-app-rail-item" data-go="wiki" aria-pressed="false"><AppIcon name="wiki" /><small>Wiki</small></button>
+      <span class="sk-app-rail-item sk-app-rail-item--end"><AppIcon name="gear" /><small>Settings</small></span>
+      <span class="sk-app-me"><FaceAvatar color={people.jordan.color} face="grill" /></span>
+    </nav>
+
+    <nav class="sk-app-sidebar" aria-label="Channels in the demo">
+      <div class="sk-app-sidebar-head">
+        <strong>Demo Company <AppIcon name="caret" /></strong>
+        <span>11 members · 1 here now</span>
+      </div>
+      <span class="sk-app-side-link"><AppIcon name="search" /> Search <kbd>⌘K</kbd></span>
+      <span class="sk-app-side-link"><AppIcon name="threads" /> Threads</span>
+      <div class="sk-app-side-label"><AppIcon name="caret" /> Channels <span class="sk-app-side-actions">···&ensp;+</span></div>
+      {channels.map((channel) => (
+        <button type="button" class="sk-app-side-channel" data-channel-button={channel.id} aria-pressed={channel.id === "support" ? "true" : "false"}>
+          <i>#</i> {channel.name}
+        </button>
+      ))}
+    </nav>
+
+    <nav class="sk-app-sidebar sk-app-wiki-side" aria-label="Wiki pages in the demo">
+      <div class="sk-app-sidebar-head">
+        <strong>Wiki</strong>
+        <span>{Object.keys(pages).length} pages</span>
+      </div>
+      {Object.entries(pages).map(([key, page]) => (
+        <button type="button" class="sk-app-side-channel" data-wiki-page={key} aria-pressed={key === "support" ? "true" : "false"}>
+          <AppIcon name="wiki" /> <span class="sk-app-side-name">{page.title}</span>
+          {key === "support" && <em class="sk-app-draft" data-draft-badge>Draft</em>}
+        </button>
+      ))}
+    </nav>
+
+    <section class="sk-app-wiki" data-wiki aria-label="Wiki page">
+      <header class="sk-app-head">
+        <button type="button" class="sk-app-back sk-app-wiki-back" data-go="home" aria-label="Back to the channels">←</button>
+        <strong>Wiki</strong>
+      </header>
+      <article class="sk-app-page sk-app-wiki-page">
+        <div class="sk-app-wiki-draft" data-wiki-draft>
+          <p><strong>Sabha Agent drafted this page.</strong> Confirm it to put it to use.</p>
+          <button type="button" class="sk-app-confirm" data-proposal-action="confirm">Confirm</button>
+        </div>
+        <h3 data-wiki-title></h3>
+        <div class="sk-app-page-body" data-wiki-body></div>
+        <p class="sk-app-page-by" data-wiki-by></p>
+      </article>
+    </section>
+
+    <div class="sk-app-channel">
+      {channels.map((channel) => (
+        <section class="sk-app-pane" data-pane={channel.id} data-name={channel.name} hidden={channel.id !== "support"}>
+          <header class="sk-app-head">
+            <strong># {channel.name}</strong>
+            <span class="sk-app-topic">{channel.topic}</span>
+            <span class="sk-app-stack">
+              {stack.map((person) => <FaceAvatar color={person.color} face={person.face} />)}
+              <b>+7</b>
+            </span>
+          </header>
+          <div class="sk-app-log" data-log>
+            {channel.items.map((item) =>
+              "day" in item ? (
+                <p class="sk-app-day"><span>{item.day}</span></p>
+              ) : (
+                <WindowMessage message={item} thread={item.thread ? threadInfo(item.thread) : undefined} />
+              ),
+            )}
+          </div>
+        </section>
+      ))}
+      <form class="sk-app-composer" data-composer>
+        <input type="text" name="message" autocomplete="off" maxlength="200" aria-label="Message the channel" placeholder="Message #Support" data-composer-input />
+        <div class="sk-app-tools">
+          <AppIcon name="attachment" /><AppIcon name="emoji" /><AppIcon name="text" /><AppIcon name="mentions" />
+          <button type="submit" class="sk-app-send">Send</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="sk-app-panel" data-panel aria-label="Thread">
+      <header class="sk-app-head sk-app-panel-head">
+        <button type="button" class="sk-app-back" data-panel-back hidden>←</button>
+        <strong data-panel-title>Thread</strong>
+        <span class="sk-app-in">in <b data-panel-where>Support</b></span>
+        <AppIcon name="bell" class="sk-app-head-icon" />
+        <button type="button" class="sk-app-close" data-panel-close aria-label="Close the thread"><AppIcon name="close" /></button>
+      </header>
+
+      <div class="sk-app-views" data-views>
+        {Object.entries(threads).map(([id, thread]) => (
+          <div class="sk-app-view sk-app-log" data-view={`thread:${id}`} data-where={thread.channel} hidden={id !== "status"}>
+            <WindowMessage message={parentOf(id)} />
+            <p class="sk-app-reply-count">{thread.replies.length} {thread.replies.length === 1 ? "reply" : "replies"}</p>
+            {thread.replies.map((reply, index) =>
+              id === "status" && index === thread.replies.length - 1 ? (
+                <WindowMessage message={reply}>
+                  <div class="sk-app-proposal" data-proposal data-state="waiting">
+                    <div class="sk-app-proposal-head">
+                      <p data-when="waiting"><strong>Sabha Agent wrote <button type="button" class="sk-app-link" data-page="support">Customer support resources</button>. Confirm it to put it to use.</strong></p>
+                      <p data-when="waiting" class="sk-app-proposal-note">Until then, Sabha Agent can see the page's name and nothing else.</p>
+                      <p data-when="confirmed"><strong>You confirmed <button type="button" class="sk-app-link" data-page="support">Customer support resources</button>.</strong></p>
+                      <p data-when="confirmed" class="sk-app-proposal-note">Sabha Agent answers from it now, for everyone.</p>
+                    </div>
+                    <div class="sk-app-proposal-body" data-proposal-body>
+                      <p class="sk-app-proposal-from">(From Jordan and Ravi in #support, 27 Nov 2026.)</p>
+                      <h4>How to subscribe</h4>
+                      <p data-proposal-answer>Customers subscribe from the Subscribe button at the top of status.democompany.example, by email or SMS.</p>
+                      <p><em>SMS limits haven't been written down yet. Whoever knows, please add them here.</em></p>
+                      <h4>Related</h4>
+                      <ul>
+                        <li><button type="button" class="sk-app-link" data-page="eos">Everyone on support</button>: the quarterly rotation.</li>
+                        <li><button type="button" class="sk-app-link" data-page="refunds">Refunds</button>: what we give back, and when.</li>
+                      </ul>
+                    </div>
+                    <div class="sk-app-proposal-actions">
+                      <button type="button" class="sk-app-confirm" data-when="waiting" data-proposal-action="confirm">Confirm</button>
+                      <button type="button" class="sk-app-edit" data-when="waiting" data-proposal-action="edit">Edit</button>
+                      <button type="button" class="sk-app-edit" data-when="confirmed" data-proposal-action="undo">Undo</button>
+                      <button type="button" class="sk-app-quiet" data-wiki-page="support">Open in wiki</button>
+                    </div>
+                  </div>
+                </WindowMessage>
+              ) : (
+                <WindowMessage message={reply} />
+              ),
+            )}
+          </div>
+        ))}
+
+        <article class="sk-app-view sk-app-page" data-view="page" hidden>
+          <span class="sk-app-page-kicker">Wiki</span>
+          <h3 data-page-title></h3>
+          <div class="sk-app-page-body" data-page-body></div>
+          <p class="sk-app-page-by" data-page-by></p>
+        </article>
+      </div>
+
+      <form class="sk-app-composer sk-app-composer--thread" data-thread-composer>
+        <input type="text" name="reply" autocomplete="off" maxlength="200" aria-label="Reply in thread" placeholder="Reply in thread" data-thread-input />
+        <div class="sk-app-tools">
+          <AppIcon name="attachment" /><AppIcon name="emoji" /><AppIcon name="text" /><AppIcon name="mentions" />
+          <button type="submit" class="sk-app-send">Send</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <template data-avatars>
+    <FaceAvatar color={people.jordan.color} face="grill" class="sk-app-avatar" data-avatar="jordan" />
+    <FaceAvatar color={AGENT_COLOR} face="agent" class="sk-app-avatar" data-avatar="agent" />
+    <AppIcon name="crown" class="sk-app-crown" />
+  </template>
+</div>
+
+<div class="sk-keybar">
+  <span class="sk-keybar-lead">This window is live. Ask the agent:</span>
+  {suggestions.map((question) => (
+    <button type="button" class="sk-suggestion" data-suggestion={`@Sabha Agent ${question}`}>{question[0].toUpperCase() + question.slice(1)}</button>
+  ))}
+</div>
+
+<script type="application/json" id="sk-pages" is:inline set:html={JSON.stringify(pages)} />
+
+<script>
+  import type { Page } from "./hero-window-data";
+
+  const app = document.querySelector<HTMLElement>("[data-app]");
+  const pages: Record<string, Page> = JSON.parse(document.getElementById("sk-pages")?.textContent ?? "{}");
+
+  const MENTION = /^@(sabha agent|sabha|agent)\b[,:]?\s*/i;
+  const NOT_FOUND = "Nobody has written that down yet. Once someone does, I'll answer from it, for every team.";
+  const NOT_CONFIRMED = "I drafted Customer support resources, but nobody has confirmed it yet, so I won't answer from it. Confirm it in the #support thread and ask me again.";
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : ms));
+  const now = () => new Date().toTimeString().slice(0, 5);
+
+  function element(tag: string, className?: string, text?: string) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  if (app) {
+    const template = app.parentElement!.querySelector<HTMLTemplateElement>("[data-avatars]")!;
+    const clone = (selector: string) => template.content.querySelector(selector)!.cloneNode(true) as Element;
+
+    const panelTitle = app.querySelector<HTMLElement>("[data-panel-title]")!;
+    const panelWhere = app.querySelector<HTMLElement>("[data-panel-where]")!;
+    const backButton = app.querySelector<HTMLElement>("[data-panel-back]")!;
+    const views = app.querySelector<HTMLElement>("[data-views]")!;
+    const pageView = app.querySelector<HTMLElement>('[data-view="page"]')!;
+    const proposal = app.querySelector<HTMLElement>("[data-proposal]")!;
+    const proposalBody = proposal.querySelector<HTMLElement>("[data-proposal-body]")!;
+    const channelInput = app.querySelector<HTMLInputElement>("[data-composer-input]")!;
+    const wiki = app.querySelector<HTMLElement>("[data-wiki]")!;
+    const draftBadge = app.querySelector<HTMLElement>("[data-draft-badge]")!;
+
+    let currentThread = "thread:status";
+    let wikiPage = "support";
+    let asked = 0;
+    const confirmed = () => proposal.dataset.state === "confirmed";
+
+    // What the demo agent knows, and the pages it answers from.
+    const knowledge = [
+      { match: /status|subscribe|sms|outage|incident/i, answer: () => (confirmed() ? { text: proposal.querySelector("[data-proposal-answer]")?.textContent ?? "", sources: ["support"] } : { text: NOT_CONFIRMED, sources: [] }) },
+      { match: /everyone on support|support day|rotation/i, answer: () => ({ text: "Once a quarter. Take a free day in the rotation and tell Ravi; he confirms swaps.", sources: ["eos"] }) },
+      { match: /refund/i, answer: () => ({ text: "A full refund within 30 days, no forms. After that, prorated credit for the rest of the term.", sources: ["refunds"] }) },
+      { match: /maintenance|downtime|window/i, answer: () => ({ text: "Sundays, 02:00 to 04:00 UTC. Post in #ops an hour before you start.", sources: ["runbook"] }) },
+      { match: /seat|pric|plan/i, answer: () => ({ text: "No per-seat bill. Plans stay flat per workspace; decided in #product on 14 Nov.", sources: ["pricing"] }) },
+    ];
+
+    function answerTo(text: string) {
+      return knowledge.find(({ match }) => match.test(text))?.answer() ?? { text: NOT_FOUND, sources: [] as string[] };
+    }
+
+    function buildMessage(by: "jordan" | "agent", text: string, sources: string[] = []) {
+      const message = element("div", "sk-app-msg sk-app-msg--new");
+      message.appendChild(clone(`[data-avatar="${by}"]`));
+      const body = element("div", "sk-app-msg-body");
+      const meta = element("div", "sk-app-msg-meta");
+      meta.appendChild(element("strong", undefined, by === "agent" ? "Sabha Agent" : "Jordan Lee"));
+      meta.appendChild(by === "agent" ? element("span", "sk-app-tag", "Agent") : clone(".sk-app-crown"));
+      meta.appendChild(element("time", undefined, now()));
+      body.appendChild(meta);
+
+      const paragraph = element("p");
+      const mention = text.match(MENTION);
+      if (mention) {
+        const chip = element("span", "sk-app-mention", "Sabha Agent");
+        chip.insertBefore(clone('[data-avatar="agent"]'), chip.firstChild);
+        paragraph.appendChild(chip);
+        paragraph.appendChild(document.createTextNode(` ${text.slice(mention[0].length)}`));
+      } else {
+        paragraph.textContent = text;
+      }
+      body.appendChild(paragraph);
+
+      if (sources.length) {
+        const chips = element("div", "sk-app-sources");
+        for (const key of sources) {
+          const chip = element("button", "sk-app-source", pages[key]?.title ?? key) as HTMLButtonElement;
+          chip.type = "button";
+          chip.dataset.page = key;
+          chips.appendChild(chip);
+        }
+        body.appendChild(chips);
+      }
+      message.appendChild(body);
+      return message;
+    }
+
+    function scrollDown(log: HTMLElement) {
+      const scroller = log.closest<HTMLElement>("[data-views]") ?? log;
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+
+    function showView(id: string) {
+      views.querySelectorAll<HTMLElement>("[data-view]").forEach((view) => (view.hidden = view.dataset.view !== id));
+      const view = views.querySelector<HTMLElement>(`[data-view="${id}"]`)!;
+      const isPage = id === "page";
+      panelTitle.textContent = isPage ? "Page" : "Thread";
+      panelWhere.textContent = isPage ? "Wiki" : view.dataset.where ?? "";
+      backButton.hidden = !isPage;
+      if (!isPage) currentThread = id;
+      app!.dataset.panel = "open";
+      if (isPage) views.scrollTop = 0;
+      else scrollDown(views);
+    }
+
+    // Fills a page view: the panel's, opened from an answer, or the Wiki section's.
+    function renderPage(key: string, root: HTMLElement, prefix: string) {
+      const page = pages[key];
+      root.querySelector(`[data-${prefix}-title]`)!.textContent = page.title;
+      const body = root.querySelector<HTMLElement>(`[data-${prefix}-body]`)!;
+      body.replaceChildren();
+      if (key === "support") {
+        proposalBody.childNodes.forEach((node) => body.appendChild(node.cloneNode(true)));
+        body.querySelector(".sk-app-proposal-from")?.remove();
+      } else {
+        page.body.forEach((paragraph) => body.appendChild(element("p", undefined, paragraph)));
+      }
+      root.querySelector(`[data-${prefix}-by]`)!.textContent =
+        key === "support" ? (confirmed() ? "Sabha Agent wrote this · Jordan confirmed it" : "Draft by Sabha Agent · waiting for someone to confirm it") : page.by;
+    }
+
+    function openPage(key: string) {
+      if (!pages[key]) return;
+      renderPage(key, pageView, "page");
+      showView("page");
+    }
+
+    function showSection(section: string) {
+      app!.dataset.section = section;
+      app!.querySelectorAll<HTMLElement>(".sk-app-rail [data-go]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.go === section)));
+    }
+
+    function openWiki(key: string) {
+      if (!pages[key]) return;
+      wikiPage = key;
+      showSection("wiki");
+      wiki.querySelector<HTMLElement>("[data-wiki-draft]")!.hidden = key !== "support" || confirmed();
+      renderPage(key, wiki, "wiki");
+      app!.querySelectorAll("[data-wiki-page]").forEach((button) => {
+        if (button.closest(".sk-app-wiki-side")) button.setAttribute("aria-pressed", String((button as HTMLElement).dataset.wikiPage === key));
+      });
+      wiki.scrollTop = 0;
+    }
+
+    async function reply(log: HTMLElement, text: string) {
+      const typing = element("p", "sk-app-typing", "Sabha Agent is reading the wiki…");
+      log.appendChild(typing);
+      scrollDown(log);
+      await pause(900);
+      typing.remove();
+      const { text: answer, sources } = answerTo(text);
+      log.appendChild(buildMessage("agent", answer, sources));
+      scrollDown(log);
+    }
+
+    function tip(log: HTMLElement) {
+      log.appendChild(element("p", "sk-app-tip", "Mention @Sabha Agent to ask the agent."));
+      scrollDown(log);
+    }
+
+    // Asked in a channel, the agent answers in a thread under the question.
+    async function askInChannel(text: string) {
+      const log = app!.querySelector<HTMLElement>(`[data-pane="${app!.dataset.channel}"] [data-log]`)!;
+      const message = buildMessage("jordan", text);
+      log.appendChild(message);
+      scrollDown(log);
+      if (!MENTION.test(text)) return tip(log);
+
+      const id = `thread:asked-${++asked}`;
+      const view = element("div", "sk-app-view sk-app-log");
+      view.dataset.view = id;
+      view.dataset.where = log.closest<HTMLElement>("[data-pane]")!.dataset.name;
+      view.appendChild(message.cloneNode(true));
+      views.insertBefore(view, pageView);
+
+      const pill = element("button", "sk-app-replies sk-app-replies--waiting", "Sabha Agent is replying…") as HTMLButtonElement;
+      pill.type = "button";
+      pill.dataset.openThread = id.slice("thread:".length);
+      message.querySelector(".sk-app-msg-body")!.appendChild(pill);
+      scrollDown(log);
+
+      showView(id);
+      await reply(view, text);
+
+      pill.classList.remove("sk-app-replies--waiting");
+      pill.replaceChildren();
+      const faces = element("span", "sk-app-replies-faces");
+      faces.appendChild(clone('[data-avatar="agent"]'));
+      pill.appendChild(faces);
+      pill.appendChild(element("b", undefined, "1 reply"));
+      pill.appendChild(element("span", undefined, "Last reply just now"));
+    }
+
+    async function askInThread(text: string) {
+      const view = views.querySelector<HTMLElement>(`[data-view="${currentThread}"]`)!;
+      if (view.hidden) showView(currentThread);
+      view.appendChild(buildMessage("jordan", text));
+      scrollDown(views);
+      if (!MENTION.test(text)) return tip(view);
+      await reply(view, text);
+    }
+
+    app.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+
+      const section = target.closest<HTMLElement>("[data-go]")?.dataset.go;
+      if (section === "wiki") return openWiki(wikiPage);
+      if (section) return showSection(section);
+
+      const wikiButton = target.closest<HTMLElement>("[data-wiki-page]");
+      if (wikiButton) return openWiki(wikiButton.dataset.wikiPage!);
+
+      const channelButton = target.closest<HTMLButtonElement>("[data-channel-button]");
+      if (channelButton) {
+        const id = channelButton.dataset.channelButton!;
+        app.dataset.channel = id;
+        app.querySelectorAll<HTMLElement>("[data-pane]").forEach((pane) => (pane.hidden = pane.dataset.pane !== id));
+        app.querySelectorAll("[data-channel-button]").forEach((button) => button.setAttribute("aria-pressed", String(button === channelButton)));
+        channelInput.placeholder = `Message #${app.querySelector<HTMLElement>(`[data-pane="${id}"]`)!.dataset.name}`;
+        return;
+      }
+
+      const threadButton = target.closest<HTMLElement>("[data-open-thread]");
+      if (threadButton) return showView(`thread:${threadButton.dataset.openThread}`);
+
+      const action = target.closest<HTMLElement>("[data-proposal-action]")?.dataset.proposalAction;
+      if (action) {
+        const editButton = proposal.querySelector<HTMLElement>('[data-proposal-action="edit"]')!;
+        if (action === "edit") {
+          const editing = proposalBody.isContentEditable;
+          proposalBody.contentEditable = editing ? "false" : "plaintext-only";
+          editButton.textContent = editing ? "Edit" : "Done";
+          if (!editing) proposalBody.focus();
+          return;
+        }
+        proposalBody.contentEditable = "false";
+        editButton.textContent = "Edit";
+        proposal.dataset.state = action === "confirm" ? "confirmed" : "waiting";
+        draftBadge.hidden = confirmed();
+        if (app.dataset.section === "wiki") openWiki(wikiPage);
+        return;
+      }
+
+      const pageButton = target.closest<HTMLElement>("[data-page]");
+      if (pageButton && pageButton.closest("[data-wiki]")) return openWiki(pageButton.dataset.page!);
+      if (pageButton && !proposalBody.isContentEditable) return openPage(pageButton.dataset.page!);
+
+      if (target.closest("[data-panel-back]")) return showView(currentThread);
+      if (target.closest("[data-panel-close]")) app.dataset.panel = "closed";
+    });
+
+    app.querySelector("[data-composer]")!.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = channelInput.value.trim();
+      if (!text) return;
+      channelInput.value = "";
+      askInChannel(text);
+    });
+
+    const threadInput = app.querySelector<HTMLInputElement>("[data-thread-input]")!;
+    app.querySelector("[data-thread-composer]")!.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = threadInput.value.trim();
+      if (!text) return;
+      threadInput.value = "";
+      askInThread(text);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-suggestion]").forEach((button) => {
+      button.addEventListener("click", () => askInChannel(button.dataset.suggestion!));
+    });
+
+    // Narrow screens start on the channel; a reply count opens the thread over it.
+    if (window.matchMedia("(max-width: 900px)").matches) app.dataset.panel = "closed";
+    scrollDown(views);
+    app.querySelectorAll<HTMLElement>("[data-log]").forEach(scrollDown);
+  }
+</script>
