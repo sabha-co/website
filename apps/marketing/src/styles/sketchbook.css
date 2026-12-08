@@ -388,6 +388,29 @@
   background: var(--sk-marigold);
 }
 
+/* The bar asks in the channel or privately in the agent's DM: it shows only
+   the lead, questions and switch label for the one that's open. */
+.sk-keybar[data-mode="channel"] [data-for="direct"],
+.sk-keybar[data-mode="direct"] [data-for="channel"] {
+  display: none;
+}
+
+.sk-keybar .sk-keybar-switch {
+  padding: 4px 10px;
+  border: 1px dashed rgb(30 34 87 / 0.35);
+  border-radius: 999px;
+  background: none;
+  color: var(--sk-sky-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.sk-keybar .sk-keybar-switch:hover {
+  border-style: solid;
+  background: rgb(255 255 255 / 0.6);
+}
+
 /* The paper sections */
 
 .sk-paper {

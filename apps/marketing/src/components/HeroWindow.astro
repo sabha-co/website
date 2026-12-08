@@ -6,7 +6,7 @@
 import AppIcon from "./AppIcon.astro";
 import FaceAvatar from "./FaceAvatar.astro";
 import WindowMessage from "./WindowMessage.astro";
-import { AGENT_COLOR, channels, pages, parentOf, people, repliersOf, threads } from "./hero-window-data";
+import { AGENT_COLOR, channels, directs, pages, parentOf, people, repliersOf, threads } from "./hero-window-data";
 import "@sabha/theme/fonts.css";
 import "../styles/sketchbook-window.css";
 
@@ -14,6 +14,13 @@ const suggestions = [
   "how do customers get status updates?",
   "what's our refund rule?",
   "when is the next maintenance window?",
+];
+
+// What someone would rather not ask in front of the team.
+const privateQuestions = [
+  "Can I ask for a raise before April?",
+  "Who do I tell if a teammate makes me uncomfortable?",
+  "Can I expense a chair for home?",
 ];
 
 const threadInfo = (id: string) => ({ id, count: threads[id].replies.length, last: threads[id].last, repliers: repliersOf(id) });
@@ -25,14 +32,14 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     <nav class="sk-app-rail" aria-label="Sections in the demo">
       <span class="sk-app-workspace">D</span>
       <button type="button" class="sk-app-rail-item" data-go="home" aria-pressed="true"><AppIcon name="home" /><small>Home</small></button>
-      <span class="sk-app-rail-item"><AppIcon name="messages" /><small>DMs</small><i class="sk-app-dot"></i></span>
+      <button type="button" class="sk-app-rail-item" data-go="dms" aria-pressed="false"><AppIcon name="messages" /><small>DMs</small><i class="sk-app-dot" data-dm-dot></i></button>
       <span class="sk-app-rail-item"><AppIcon name="mentions" /><small>Activity</small><i class="sk-app-count">3</i></span>
       <button type="button" class="sk-app-rail-item" data-go="wiki" aria-pressed="false"><AppIcon name="wiki" /><small>Wiki</small></button>
       <span class="sk-app-rail-item sk-app-rail-item--end"><AppIcon name="gear" /><small>Settings</small></span>
       <span class="sk-app-me"><FaceAvatar color={people.jordan.color} face="grill" /></span>
     </nav>
 
-    <nav class="sk-app-sidebar" aria-label="Channels in the demo">
+    <nav class="sk-app-sidebar sk-app-channel-side" aria-label="Channels in the demo">
       <div class="sk-app-sidebar-head">
         <strong>Demo Company <AppIcon name="caret" /></strong>
         <span>11 members · 1 here now</span>
@@ -45,6 +52,22 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
           <i>#</i> {channel.name}
         </button>
       ))}
+    </nav>
+
+    <nav class="sk-app-sidebar sk-app-dm-side" aria-label="Direct messages in the demo">
+      <div class="sk-app-sidebar-head">
+        <strong>Direct messages</strong>
+        <span>{directs.length} conversations</span>
+      </div>
+      {directs.map((direct) => {
+        const person = people[direct.with];
+        return (
+          <button type="button" class="sk-app-side-channel" data-channel-button={direct.id} aria-pressed={direct.id === "dm-agent" ? "true" : "false"}>
+            <FaceAvatar color={person.color} face={person.face} /> <span class="sk-app-side-name">{person.name}</span>
+            {direct.with === "agent" && <em class="sk-app-side-tag">Agent</em>}
+          </button>
+        );
+      })}
     </nav>
 
     <nav class="sk-app-sidebar sk-app-wiki-side" aria-label="Wiki pages in the demo">
@@ -78,7 +101,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
 
     <div class="sk-app-channel">
       {channels.map((channel) => (
-        <section class="sk-app-pane" data-pane={channel.id} data-name={channel.name} hidden={channel.id !== "support"}>
+        <section class="sk-app-pane" data-pane={channel.id} data-name={channel.name} data-placeholder={`Message #${channel.name}`} hidden={channel.id !== "support"}>
           <header class="sk-app-head">
             <strong># {channel.name}</strong>
             <span class="sk-app-topic">{channel.topic}</span>
@@ -98,6 +121,27 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
           </div>
         </section>
       ))}
+      {directs.map((direct) => {
+        const person = people[direct.with];
+        return (
+          <section class="sk-app-pane" data-pane={direct.id} data-name={person.name} data-placeholder={`Message ${person.name}`} data-direct={direct.with === "agent" ? "agent" : "person"} hidden>
+            <header class="sk-app-head">
+              <FaceAvatar color={person.color} face={person.face} />
+              <strong>{person.name}</strong>
+              <span class="sk-app-topic">{direct.topic}</span>
+            </header>
+            <div class="sk-app-log" data-log>
+              {direct.items.map((item) =>
+                "day" in item ? (
+                  <p class="sk-app-day"><span>{item.day}</span></p>
+                ) : (
+                  <WindowMessage message={item} thread={item.thread ? threadInfo(item.thread) : undefined} />
+                ),
+              )}
+            </div>
+          </section>
+        );
+      })}
       <form class="sk-app-composer" data-composer>
         <input type="text" name="message" autocomplete="off" maxlength="200" aria-label="Message the channel" placeholder="Message #Support" data-composer-input />
         <div class="sk-app-tools">
@@ -182,11 +226,19 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
   </template>
 </div>
 
-<div class="sk-keybar">
-  <span class="sk-keybar-lead">This window is live. Ask the agent:</span>
+<div class="sk-keybar" data-keybar data-mode="channel">
+  <span class="sk-keybar-lead" data-for="channel">This window is live. Ask the agent:</span>
+  <span class="sk-keybar-lead" data-for="direct">Just you and the agent:</span>
   {suggestions.map((question) => (
-    <button type="button" class="sk-suggestion" data-suggestion={`@Sabha Agent ${question}`}>{question[0].toUpperCase() + question.slice(1)}</button>
+    <button type="button" class="sk-suggestion" data-for="channel" data-suggestion={`@Sabha Agent ${question}`}>{question[0].toUpperCase() + question.slice(1)}</button>
   ))}
+  {privateQuestions.map((question) => (
+    <button type="button" class="sk-suggestion" data-for="direct" data-private-suggestion={question}>{question}</button>
+  ))}
+  <button type="button" class="sk-keybar-switch" data-keybar-switch>
+    <span data-for="channel">Ask privately in a DM →</span>
+    <span data-for="direct">← Back to #<span data-keybar-channel>Support</span></span>
+  </button>
 </div>
 
 <script type="application/json" id="sk-pages" is:inline set:html={JSON.stringify(pages)} />
@@ -227,13 +279,24 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     const wiki = app.querySelector<HTMLElement>("[data-wiki]")!;
     const draftBadge = app.querySelector<HTMLElement>("[data-draft-badge]")!;
 
+    const keybar = document.querySelector<HTMLElement>("[data-keybar]")!;
     let currentThread = "thread:status";
+    let lastChannel = "support";
+    let lastDirect = "dm-agent";
+    // Whether the thread panel should show when a conversation has a thread:
+    // closing it says no until a thread or page is opened again.
+    let panelWanted = true;
     let wikiPage = "support";
     let asked = 0;
     const confirmed = () => proposal.dataset.state === "confirmed";
 
     // What the demo agent knows, and the pages it answers from.
     const knowledge = [
+      { match: /parental|maternity|paternity|baby|adopt/i, answer: () => ({ text: "Sixteen weeks at full pay, and you can split it across the first year. Tell your lead first, then Maya, at least eight weeks before.", sources: ["parental"] }) },
+      { match: /sick|not coping|unwell|mental|burn/i, answer: () => ({ text: "Yes. Sick days cover your mental health too. Under three days needs no note, and you don't have to say why.", sources: ["sick"] }) },
+      { match: /raise|salary|pay review|\bpay\b/i, answer: () => ({ text: "You don't have to wait for April. Ask your lead any time; they take it to Maya and you hear back within two weeks.", sources: ["pay"] }) },
+      { match: /uncomfortable|harass|bully|complain|concern/i, answer: () => ({ text: "Talk to Maya in People, in confidence, or to any lead you trust. Nothing goes further without your say. If it involves Maya, write to the board.", sources: ["concern"] }) },
+      { match: /expense|chair|desk|home office|from home/i, answer: () => ({ text: "Yes, up to $500 once for a desk, chair or screen. Keep the receipt and add it in Expenses.", sources: ["home"] }) },
       { match: /status|subscribe|sms|outage|incident/i, answer: () => (confirmed() ? { text: proposal.querySelector("[data-proposal-answer]")?.textContent ?? "", sources: ["support"] } : { text: NOT_CONFIRMED, sources: [] }) },
       { match: /everyone on support|support day|rotation/i, answer: () => ({ text: "Once a quarter. Take a free day in the rotation and tell Ravi; he confirms swaps.", sources: ["eos"] }) },
       { match: /refund/i, answer: () => ({ text: "A full refund within 30 days, no forms. After that, prorated credit for the rest of the term.", sources: ["refunds"] }) },
@@ -295,6 +358,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       backButton.hidden = !isPage;
       if (!isPage) currentThread = id;
       app!.dataset.panel = "open";
+      panelWanted = true;
       if (isPage) views.scrollTop = 0;
       else scrollDown(views);
     }
@@ -321,9 +385,44 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       showView("page");
     }
 
+    const paneOf = (id: string) => app!.querySelector<HTMLElement>(`[data-pane="${id}"]`)!;
+
+    // Shows one channel or DM. The thread panel follows to the conversation's
+    // latest thread, and closes in one without threads, so it never shows a
+    // thread from somewhere else.
+    function openPane(id: string) {
+      app!.dataset.channel = id;
+      app!.querySelectorAll<HTMLElement>("[data-pane]").forEach((pane) => (pane.hidden = pane.dataset.pane !== id));
+      app!.querySelectorAll<HTMLElement>("[data-channel-button]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.channelButton === id)));
+      const pane = paneOf(id);
+      channelInput.placeholder = pane.dataset.placeholder ?? "";
+      if (pane.dataset.direct) lastDirect = id;
+      else lastChannel = id;
+      const latest = [...pane.querySelectorAll<HTMLElement>("[data-open-thread]")].pop();
+      if (!latest) app!.dataset.panel = "closed";
+      else if (panelWanted) showView(`thread:${latest.dataset.openThread}`);
+      scrollDown(pane.querySelector<HTMLElement>("[data-log]")!);
+      syncKeybar();
+    }
+
     function showSection(section: string) {
       app!.dataset.section = section;
       app!.querySelectorAll<HTMLElement>(".sk-app-rail [data-go]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.go === section)));
+      if (section === "dms") {
+        app!.querySelector("[data-dm-dot]")?.remove();
+        openPane(lastDirect);
+      } else if (section === "home") {
+        openPane(lastChannel);
+      }
+      syncKeybar();
+    }
+
+    // The bar under the window asks in the channel, or privately in the
+    // agent's DM, whichever is open.
+    function syncKeybar() {
+      const direct = app!.dataset.section === "dms" && app!.dataset.channel === "dm-agent";
+      keybar.dataset.mode = direct ? "direct" : "channel";
+      keybar.querySelector("[data-keybar-channel]")!.textContent = paneOf(lastChannel).dataset.name ?? "";
     }
 
     function openWiki(key: string) {
@@ -354,18 +453,22 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       scrollDown(log);
     }
 
-    // Asked in a channel, the agent answers in a thread under the question.
+    // Asked in a channel, the agent answers in a thread under the question. In
+    // its own DM it answers everything, mention or not; in a DM with a person
+    // it stays out.
     async function askInChannel(text: string) {
-      const log = app!.querySelector<HTMLElement>(`[data-pane="${app!.dataset.channel}"] [data-log]`)!;
+      const pane = paneOf(app!.dataset.channel!);
+      const log = pane.querySelector<HTMLElement>("[data-log]")!;
       const message = buildMessage("jordan", text);
       log.appendChild(message);
       scrollDown(log);
-      if (!MENTION.test(text)) return tip(log);
+      if (pane.dataset.direct === "person") return;
+      if (pane.dataset.direct !== "agent" && !MENTION.test(text)) return tip(log);
 
       const id = `thread:asked-${++asked}`;
       const view = element("div", "sk-app-view sk-app-log");
       view.dataset.view = id;
-      view.dataset.where = log.closest<HTMLElement>("[data-pane]")!.dataset.name;
+      view.dataset.where = pane.dataset.name;
       view.appendChild(message.cloneNode(true));
       views.insertBefore(view, pageView);
 
@@ -392,7 +495,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       if (view.hidden) showView(currentThread);
       view.appendChild(buildMessage("jordan", text));
       scrollDown(views);
-      if (!MENTION.test(text)) return tip(view);
+      if (view.dataset.where !== "Sabha Agent" && !MENTION.test(text)) return tip(view);
       await reply(view, text);
     }
 
@@ -407,14 +510,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       if (wikiButton) return openWiki(wikiButton.dataset.wikiPage!);
 
       const channelButton = target.closest<HTMLButtonElement>("[data-channel-button]");
-      if (channelButton) {
-        const id = channelButton.dataset.channelButton!;
-        app.dataset.channel = id;
-        app.querySelectorAll<HTMLElement>("[data-pane]").forEach((pane) => (pane.hidden = pane.dataset.pane !== id));
-        app.querySelectorAll("[data-channel-button]").forEach((button) => button.setAttribute("aria-pressed", String(button === channelButton)));
-        channelInput.placeholder = `Message #${app.querySelector<HTMLElement>(`[data-pane="${id}"]`)!.dataset.name}`;
-        return;
-      }
+      if (channelButton) return openPane(channelButton.dataset.channelButton!);
 
       const threadButton = target.closest<HTMLElement>("[data-open-thread]");
       if (threadButton) return showView(`thread:${threadButton.dataset.openThread}`);
@@ -442,7 +538,10 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       if (pageButton && !proposalBody.isContentEditable) return openPage(pageButton.dataset.page!);
 
       if (target.closest("[data-panel-back]")) return showView(currentThread);
-      if (target.closest("[data-panel-close]")) app.dataset.panel = "closed";
+      if (target.closest("[data-panel-close]")) {
+        app.dataset.panel = "closed";
+        panelWanted = false;
+      }
     });
 
     app.querySelector("[data-composer]")!.addEventListener("submit", (event) => {
@@ -462,12 +561,27 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       askInThread(text);
     });
 
-    document.querySelectorAll<HTMLButtonElement>("[data-suggestion]").forEach((button) => {
-      button.addEventListener("click", () => askInChannel(button.dataset.suggestion!));
+    keybar.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("[data-keybar-switch]")) {
+        if (keybar.dataset.mode === "direct") return showSection("home");
+        lastDirect = "dm-agent";
+        return showSection("dms");
+      }
+      const question = target.closest<HTMLElement>("[data-suggestion]")?.dataset.suggestion;
+      if (question) {
+        if (app.dataset.section !== "home") showSection("home");
+        return askInChannel(question);
+      }
+      const privateQuestion = target.closest<HTMLElement>("[data-private-suggestion]")?.dataset.privateSuggestion;
+      if (privateQuestion) askInChannel(privateQuestion);
     });
 
     // Narrow screens start on the channel; a reply count opens the thread over it.
-    if (window.matchMedia("(max-width: 900px)").matches) app.dataset.panel = "closed";
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      app.dataset.panel = "closed";
+      panelWanted = false;
+    }
     scrollDown(views);
     app.querySelectorAll<HTMLElement>("[data-log]").forEach(scrollDown);
   }

@@ -58,6 +58,40 @@ export const pages: Record<string, Page> = {
     body: ["No per-seat bill. Plans stay flat per workspace.", "Decided in #product on 14 Nov."],
     by: "Maya edited this · 14 Nov",
   },
+  parental: {
+    title: "Parental leave",
+    body: [
+      "Sixteen weeks at full pay for any new parent, by birth or adoption, and you can split it across the first year.",
+      "Tell your lead first, then Maya in People, at least eight weeks before.",
+    ],
+    by: "Maya edited this · 3 Sep",
+  },
+  sick: {
+    title: "Sick days",
+    body: ["Sick days cover your mental health too. Under three days needs no note, and you don't have to say why."],
+    by: "Maya edited this · 3 Sep",
+  },
+  pay: {
+    title: "Pay reviews",
+    body: [
+      "Everyone's pay is reviewed each April against the published bands.",
+      "You can ask for a review any time. Your lead takes it to Maya and you hear back within two weeks.",
+    ],
+    by: "Maya edited this · 12 Oct",
+  },
+  concern: {
+    title: "Raising a concern",
+    body: [
+      "Talk to Maya in People, in confidence, or to any lead you trust. Nothing goes further without your say.",
+      "If it involves Maya, write to the board at concerns@democompany.example.",
+    ],
+    by: "Maya edited this · 3 Sep",
+  },
+  home: {
+    title: "Working from home",
+    body: ["Up to $500 once for a desk, chair or screen. Keep the receipt and add it in Expenses."],
+    by: "Ama edited this · 30 Oct",
+  },
 };
 
 export const threads: Record<string, { channel: string; last: string; replies: Message[] }> = {
@@ -94,6 +128,20 @@ export const threads: Record<string, { channel: string; last: string; replies: M
     channel: "Product",
     last: "3h ago",
     replies: [{ by: "agent", time: "09:40", text: "No per-seat bill. Plans stay flat per workspace; you decided that here on 14 Nov.", sources: ["pricing"] }],
+  },
+  leave: {
+    channel: "Sabha Agent",
+    last: "1d ago",
+    replies: [
+      { by: "agent", time: "18:20", text: "Congratulations! Sixteen weeks at full pay, and you can split it across the first year. Tell your lead first, then Maya, at least eight weeks before.", sources: ["parental"] },
+    ],
+  },
+  sick: {
+    channel: "Sabha Agent",
+    last: "just now",
+    replies: [
+      { by: "agent", time: "08:05", text: "Yes. Sick days cover your mental health too. Under three days needs no note, and you don't have to say why.", sources: ["sick"] },
+    ],
   },
 };
 
@@ -155,8 +203,46 @@ export const channels: { id: string; name: string; topic: string; items: Item[] 
   },
 ];
 
+// Your direct messages. The agent's comes first: there it answers whatever you
+// write, no mention needed, each answer in a thread under the question. It
+// only reads in a DM, so nothing said there reaches the wiki.
+export const directs: { id: string; with: PersonKey; topic: string; items: Item[] }[] = [
+  {
+    id: "dm-agent",
+    with: "agent",
+    topic: "Just you and the agent. Nothing here goes into the wiki.",
+    items: [
+      { day: "26 November 2026" },
+      { by: "jordan", time: "18:19", text: "We're expecting a baby in May, not telling anyone yet. How much parental leave do I get, and who do I tell first?", thread: "leave" },
+      { day: "27 November 2026" },
+      { by: "jordan", time: "08:04", text: "Is it OK to take a sick day if I'm just not coping this week?", thread: "sick" },
+    ],
+  },
+  {
+    id: "dm-ravi",
+    with: "ravi",
+    topic: "Just you and Ravi",
+    items: [
+      { day: "27 November 2026" },
+      { by: "ravi", time: "11:58", text: "Saw the search reports. Pair on the replica after lunch?" },
+      { by: "jordan", time: "12:02", text: "Yes please, 2pm?" },
+      { by: "ravi", time: "12:03", text: "👍" },
+    ],
+  },
+  {
+    id: "dm-hannah",
+    with: "hannah",
+    topic: "Just you and Hannah",
+    items: [
+      { day: "26 November 2026" },
+      { by: "hannah", time: "17:30", text: "Thanks for covering my Support day last week!" },
+      { by: "jordan", time: "17:41", text: "Any time. The queue was quiet." },
+    ],
+  },
+];
+
 export const parentOf = (threadId: string) =>
-  channels.flatMap(({ items }) => items).find((item): item is Message => "by" in item && item.thread === threadId)!;
+  [...channels, ...directs].flatMap(({ items }) => items).find((item): item is Message => "by" in item && item.thread === threadId)!;
 
 export const repliersOf = (threadId: string) =>
   [...new Set(threads[threadId].replies.map(({ by }) => by))].slice(0, 3);

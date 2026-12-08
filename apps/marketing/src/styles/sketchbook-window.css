@@ -267,11 +267,40 @@
   letter-spacing: 0;
 }
 
-/* Sections: Home holds the channels and threads, Wiki its pages. */
+/* Sections: Home holds the channels and threads, DMs the direct messages
+   (they share the channel column and thread panel), Wiki its pages. */
 
-.sk-app[data-section="wiki"] :is(.sk-app-sidebar:not(.sk-app-wiki-side), .sk-app-channel, .sk-app-panel),
-.sk-app:not([data-section="wiki"]) :is(.sk-app-wiki-side, .sk-app-wiki) {
+.sk-app[data-section="home"] :is(.sk-app-dm-side, .sk-app-wiki-side, .sk-app-wiki),
+.sk-app[data-section="dms"] :is(.sk-app-channel-side, .sk-app-wiki-side, .sk-app-wiki),
+.sk-app[data-section="wiki"] :is(.sk-app-channel-side, .sk-app-dm-side, .sk-app-channel, .sk-app-panel) {
   display: none;
+}
+
+.sk-app .sk-app-dm-side .face-avatar {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.sk-app-side-tag {
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--app-side-hover);
+  color: var(--app-side-muted);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sk-app .sk-app-head > .face-avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
 }
 
 .sk-app-wiki-side .app-icon {
