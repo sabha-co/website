@@ -906,7 +906,7 @@
 
 /* ═══════════════════════════ PAGES ═══════════════════════════ */
 
-/* About, changelog, OpenClaw and the legal pages: one narrow column. These
+/* About, changelog and the legal pages: one narrow column. These
    were inline styles in the Rails views. */
 .landing-page {
   padding-top: 6rem;

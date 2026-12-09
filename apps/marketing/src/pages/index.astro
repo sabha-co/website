@@ -93,7 +93,12 @@ const softwareApplication = {
       <MorningSky name="hero" horizon />
 
       <div class="sk-hero-copy">
-        <a class="sk-badge" href="/openclaw"><span class="sk-badge-new">New</span><span>Bring your own bots<span class="sk-off-phone">: OpenClaw and Hermes</span></span></a>
+        <div class="sk-badges" data-badges>
+          <span class="sk-badge" data-badge data-current><span class="sk-badge-tag">Pricing</span><span>No per-seat bill, ever</span></span>
+          <a class="sk-badge" href="/docs/apps/ai-agents/" data-badge><span class="sk-badge-tag">New</span><span>Bring your own bots</span></a>
+          <span class="sk-badge" data-badge><span class="sk-badge-tag">MIT</span><span>Open source</span></span>
+          <span class="sk-badge" data-badge><span class="sk-badge-tag">Context</span><span>Own the company brain with a wiki</span></span>
+        </div>
         <h1>Team chat where people <em>and agents work together.</em></h1>
         <p class="sk-hero-sub"><span class="sk-off-phone">Lighter than Slack, open source, and no per-seat bill. One built-in agent answers from your company brain, and the bots you already run can join.</span><span class="sk-on-phone">Team chat with an AI agent built in. Open source, and no per-seat bill.</span></p>
         <div class="sk-cta-row">
@@ -553,6 +558,25 @@ const softwareApplication = {
 
 <script>
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The hero's pill turns through a few reasons to look closer; it holds
+  // still under a pointer or focus, and not at all with reduced motion.
+  const badges = document.querySelector<HTMLElement>("[data-badges]");
+  if (badges && !reducedMotion) {
+    const items = [...badges.querySelectorAll<HTMLElement>("[data-badge]")];
+    let current = 0;
+    let held = false;
+    badges.addEventListener("pointerenter", () => (held = true));
+    badges.addEventListener("pointerleave", () => (held = false));
+    badges.addEventListener("focusin", () => (held = true));
+    badges.addEventListener("focusout", () => (held = false));
+    setInterval(() => {
+      if (held || document.hidden) return;
+      items[current].removeAttribute("data-current");
+      current = (current + 1) % items.length;
+      items[current].setAttribute("data-current", "");
+    }, 3500);
+  }
 
   // The change card in "Fix it once"
   const change = document.querySelector<HTMLElement>("[data-change]");

@@ -20,7 +20,6 @@ Sabha is open source under the MIT license. Teams use it on sabha.co, on a serve
 ## Pages
 
 - [Home](${siteUrl("/")})
-- [OpenClaw on Sabha](${siteUrl("/openclaw")})
 - [Developers](${siteUrl("/developers")})
 - [About](${siteUrl("/about")})
 - [Changelog](${siteUrl("/changelog")})
