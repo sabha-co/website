@@ -1,14 +1,18 @@
-/* The sketchbook homepage at /1: a morning sky with kites, hand-drawn frames
-   and painted stages that hold small pieces of the real app. Light only for
-   now; the rooftops under the hero mark where the sky meets the paper. */
+/* The sketchbook homepage: a morning sky with kites, hand-drawn frames and
+   painted stages that hold small pieces of the real app. Light only; the
+   rooftops under the hero mark where the sky meets the paper.
+
+   The paper and its greys are warm, to meet the skies' peach horizons, and
+   headings on it take the sky's navy. Frames and stages use the kite colours
+   (marigold, coral, rose) and the sky's blues, warm and cool in turn. */
 
 .sk-page {
   --sk-ink: #141414;
-  --sk-text: #1f2937;
-  --sk-muted: #4b5563;
-  --sk-subtle: #6b7280;
-  --sk-line: #e6e8eb;
-  --sk-paper: #f5f6f8;
+  --sk-text: #292524;
+  --sk-muted: #57534e;
+  --sk-subtle: #625c57;
+  --sk-line: #e7e2d9;
+  --sk-paper: #f6f4ef;
   --sk-red: #e42313;
   --sk-dusk: #2b2f6b;
   --sk-sky-ink: #1e2257;
@@ -17,6 +21,8 @@
   --sk-coral: #f07a55;
   --sk-cobalt: #4b63d6;
   --sk-forest: #3f8f6b;
+  /* Forest dark enough for small text on paper (AA). */
+  --sk-forest-ink: #2f7a58;
   --sk-sidebar: oklch(21% 0.01 277);
 
   background: var(--sk-paper);
@@ -34,7 +40,7 @@
    its own, left in the frames and centred in the bands. */
 .landing .sk-page h2 {
   max-width: none;
-  color: var(--sk-ink);
+  color: var(--sk-sky-ink);
   text-align: left;
 }
 
@@ -296,7 +302,7 @@
 .sk-msg-meta time,
 .sk-muted {
   font-size: 12px;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .sk-tag {
@@ -361,12 +367,12 @@
   color: var(--sk-subtle);
 }
 
-.sk-eyebrow--forest {
-  color: var(--sk-forest);
+.sk-eyebrow--cobalt {
+  color: #3446b4;
 }
 
-.sk-eyebrow--coral {
-  color: #c2562f;
+.sk-eyebrow--marigold {
+  color: #8a5a00;
 }
 
 .sk-eyebrow--dusk {
@@ -1003,13 +1009,13 @@
     radial-gradient(ellipse 260px 160px at 30% 100%, rgb(245 183 49 / 0.35), rgb(245 183 49 / 0) 70%);
 }
 
-.sk-stage--forest {
-  background-color: #9ccfb5;
+.sk-stage--cobalt {
+  background-color: #c9d4f2;
   background-image:
-    radial-gradient(ellipse 240px 150px at 12% 18%, rgb(47 122 88 / 0.85), rgb(47 122 88 / 0) 70%),
-    radial-gradient(ellipse 260px 160px at 92% 88%, rgb(31 90 66 / 0.8), rgb(31 90 66 / 0) 70%),
-    radial-gradient(ellipse 220px 120px at 70% 8%, rgb(230 246 236 / 0.95), rgb(230 246 236 / 0) 70%),
-    radial-gradient(ellipse 200px 120px at 8% 92%, rgb(214 240 226 / 0.9), rgb(214 240 226 / 0) 70%);
+    radial-gradient(ellipse 260px 160px at 12% 18%, rgb(75 99 214 / 0.7), rgb(75 99 214 / 0) 70%),
+    radial-gradient(ellipse 280px 180px at 92% 88%, rgb(52 70 180 / 0.55), rgb(52 70 180 / 0) 70%),
+    radial-gradient(ellipse 220px 140px at 78% 8%, rgb(238 242 253 / 0.95), rgb(238 242 253 / 0) 70%),
+    radial-gradient(ellipse 220px 140px at 8% 96%, rgb(204 216 240 / 0.9), rgb(204 216 240 / 0) 70%);
 }
 
 .sk-change,
@@ -1054,7 +1060,7 @@
 }
 
 .sk-diff del {
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .sk-diff ins {
@@ -1501,7 +1507,7 @@
 }
 
 .sk-import .sk-import-kept {
-  color: var(--sk-forest);
+  color: var(--sk-forest-ink);
 }
 
 .sk-import-foot {
@@ -1548,20 +1554,20 @@
 }
 
 .sk-tick {
-  color: var(--sk-forest);
+  color: var(--sk-forest-ink);
   font-weight: 700;
 }
 
 .sk-tick--wait {
-  color: #d99a10;
+  color: #b07a00;
 }
 
 .sk-connection-summary {
   padding: 10px 12px;
   border-radius: 10px;
-  background: #e6f3ec;
+  background: #fbefd2;
   font-size: 14px;
-  color: #1f5a42;
+  color: #6b4600;
 }
 
 .sk-wide .sk-stage {
@@ -1645,10 +1651,10 @@
   margin-top: 24px;
   padding: 52px 40px 64px;
   border-radius: 24px;
-  background: #fbfbfa;
+  background: #fdfbf7;
   text-align: center;
   box-sizing: border-box;
-  box-shadow: 0 30px 60px rgb(20 20 40 / 0.08), 0 0 0 1px #eceef2;
+  box-shadow: 0 30px 60px rgb(40 30 20 / 0.08), 0 0 0 1px #ebe6dc;
 }
 
 .sk-board .sk-board-sub {
@@ -2384,7 +2390,7 @@
 
 .sk-move-in b {
   margin-right: 6px;
-  color: var(--sk-forest);
+  color: var(--sk-forest-ink);
 }
 
 .sk-move-in a {
@@ -2656,6 +2662,7 @@
 }
 
 .sk-page .sk-keep-facts h3 {
+  color: var(--sk-sky-ink);
   font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.01em;
