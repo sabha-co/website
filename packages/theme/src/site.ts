@@ -23,7 +23,6 @@ export const EXAMPLE_COMMUNITY_URL = "https://sabha.co/1000101/join/vWZP-NBZX-tE
 
 export const headerNav: NavLink[] = [
   { label: "Features", href: "/#features" },
-  { label: "Pricing", href: "/#pricing" },
   { label: "Developers", href: "/developers" },
   { label: "Docs", href: "/docs" },
   { label: "Blog", href: "/blog" },
