@@ -3,8 +3,7 @@
    rooftops under the hero mark where the sky meets the paper.
 
    The paper and its greys are warm, to meet the skies' peach horizons, and
-   headings on it take the sky's navy. Frames and stages use the kite colours
-   (marigold, coral, rose) and the sky's blues, warm and cool in turn. */
+   headings on it take the sky's navy. */
 
 .sk-page {
   --sk-ink: #141414;
@@ -367,12 +366,12 @@
   color: var(--sk-subtle);
 }
 
-.sk-eyebrow--cobalt {
-  color: #3446b4;
+.sk-eyebrow--forest {
+  color: var(--sk-forest-ink);
 }
 
-.sk-eyebrow--marigold {
-  color: #8a5a00;
+.sk-eyebrow--coral {
+  color: #b04a22;
 }
 
 .sk-eyebrow--dusk {
@@ -1009,13 +1008,13 @@
     radial-gradient(ellipse 260px 160px at 30% 100%, rgb(245 183 49 / 0.35), rgb(245 183 49 / 0) 70%);
 }
 
-.sk-stage--cobalt {
-  background-color: #c9d4f2;
+.sk-stage--forest {
+  background-color: #9ccfb5;
   background-image:
-    radial-gradient(ellipse 260px 160px at 12% 18%, rgb(75 99 214 / 0.7), rgb(75 99 214 / 0) 70%),
-    radial-gradient(ellipse 280px 180px at 92% 88%, rgb(52 70 180 / 0.55), rgb(52 70 180 / 0) 70%),
-    radial-gradient(ellipse 220px 140px at 78% 8%, rgb(238 242 253 / 0.95), rgb(238 242 253 / 0) 70%),
-    radial-gradient(ellipse 220px 140px at 8% 96%, rgb(204 216 240 / 0.9), rgb(204 216 240 / 0) 70%);
+    radial-gradient(ellipse 240px 150px at 12% 18%, rgb(47 122 88 / 0.85), rgb(47 122 88 / 0) 70%),
+    radial-gradient(ellipse 260px 160px at 92% 88%, rgb(31 90 66 / 0.8), rgb(31 90 66 / 0) 70%),
+    radial-gradient(ellipse 220px 120px at 70% 8%, rgb(230 246 236 / 0.95), rgb(230 246 236 / 0) 70%),
+    radial-gradient(ellipse 200px 120px at 8% 92%, rgb(214 240 226 / 0.9), rgb(214 240 226 / 0) 70%);
 }
 
 .sk-change,
@@ -1565,9 +1564,9 @@
 .sk-connection-summary {
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fbefd2;
+  background: #e6f3ec;
   font-size: 14px;
-  color: #6b4600;
+  color: #1f5a42;
 }
 
 .sk-wide .sk-stage {
