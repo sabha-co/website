@@ -2843,7 +2843,12 @@
   }
 
   .sk-closing {
+    margin-top: 48px;
     padding-bottom: 200px;
+  }
+
+  .sk-wide {
+    gap: 24px;
   }
 
   .sk-closing > .sk-sun {
