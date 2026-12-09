@@ -1,14 +1,20 @@
 /* Landing page styles — scoped under .landing to avoid conflicts */
 
+/* The marketing pages stay light whatever the visitor's system says. The
+   theme's tokens offer dark mode from inside @layer base, so this unlayered
+   rule wins; the docs and the blog keep following the system. */
+:root {
+  color-scheme: light;
+}
+
 .landing {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   font-family: var(--font-body);
   --font-display: var(--font-body);
   /* The Rails landing's local palette, pointed at Sabha's tokens
-     (@sabha/theme) so every page follows the system's dark mode. "Dark" and
-     "white" are the inverse pair (filled buttons, the contrast band): ink on
-     paper in light mode, paper on ink in dark. */
+     (@sabha/theme). "Dark" and "white" are the inverse pair (filled buttons,
+     the contrast band): ink on paper. */
   --accent-green: oklch(57.4% 0.135 155);
   --accent-red: oklch(58.88% 0.2254 29.93);
   --bg-dark: var(--sabha-color-text);
