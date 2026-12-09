@@ -346,8 +346,8 @@
   padding: 22px 32px;
 }
 
-/* Only narrow windows, which hide the rail, need a way back from the wiki. */
-.sk-app .sk-app-head .sk-app-wiki-back {
+/* Only narrow windows, where each section is a list, need a way back to it. */
+.sk-app .sk-app-head .sk-app-list-back {
   display: none;
 }
 
@@ -965,8 +965,7 @@
   font-size: 12.5px;
 }
 
-/* Smaller windows drop the sidebar, then the rail; the thread opens over
-   the channel instead of beside it. */
+/* Smaller windows drop the sidebar first. */
 
 @media (max-width: 1180px) {
   .sk-app-sidebar {
@@ -974,14 +973,76 @@
   }
 }
 
+/* Narrow windows work like the app on a phone: the rail becomes a tab bar
+   along the bottom, a section opens on its list, and ← in a conversation or
+   page goes back to that list. The thread opens over the channel. */
 @media (max-width: 900px) {
+  .sk-app {
+    --sk-tabs: 60px;
+    flex-direction: column;
+  }
+
   .sk-app-rail {
+    order: 2;
+    flex-direction: row;
+    align-items: center;
+    height: var(--sk-tabs);
+    width: auto;
+    padding: 0 4px;
+    gap: 0;
+    border-top: 1px solid var(--app-side-hover);
+  }
+
+  .sk-app-rail :is(.sk-app-workspace, .sk-app-rail-item--end, .sk-app-me) {
     display: none;
+  }
+
+  .sk-app .sk-app-rail-item {
+    flex: 1;
+  }
+
+  .sk-app .sk-app-rail-item .app-icon {
+    box-sizing: content-box;
+    padding: 4px 9px;
+    border-radius: 9px;
+  }
+
+  .sk-app-rail-item small {
+    margin-top: -2px;
+  }
+
+  .sk-app-channel,
+  .sk-app-wiki {
+    min-height: 0;
+  }
+
+  .sk-app[data-list] :is(.sk-app-channel, .sk-app-panel, .sk-app-wiki) {
+    display: none;
+  }
+
+  .sk-app[data-list][data-section="home"] .sk-app-channel-side,
+  .sk-app[data-list][data-section="dms"] .sk-app-dm-side,
+  .sk-app[data-list][data-section="wiki"] .sk-app-wiki-side {
+    display: flex;
+    flex: 1;
+    width: auto;
+    min-height: 0;
+    padding: 16px 12px;
+    overflow-y: auto;
+  }
+
+  .sk-app[data-list] .sk-app-sidebar-head strong {
+    font-size: 20px;
+  }
+
+  .sk-app[data-list] :is(.sk-app-side-channel, .sk-app-side-link) {
+    padding-block: 9px;
+    font-size: 15px;
   }
 
   .sk-app-panel {
     position: absolute;
-    inset: 0 0 0 auto;
+    inset: 0 0 var(--sk-tabs) auto;
     width: min(400px, 100%);
     box-shadow: -20px 0 40px rgb(16 14 50 / 0.18);
   }
@@ -990,7 +1051,7 @@
     display: none;
   }
 
-  .sk-app .sk-app-head .sk-app-wiki-back {
+  .sk-app .sk-app-head .sk-app-list-back {
     display: grid;
   }
 

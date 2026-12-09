@@ -2,7 +2,8 @@
 // The homepage's product window: the app as it looks (rail, sidebar, channel,
 // thread), and it works. Ask the agent in a channel and it answers in a
 // thread from the wiki; the page it drafted waits for someone to confirm it,
-// in the thread or in the Wiki section of the rail.
+// in the thread or in the Wiki section of the rail. On a phone the rail is a
+// tab bar, as in the app, and each section opens on its list.
 import AppIcon from "./AppIcon.astro";
 import FaceAvatar from "./FaceAvatar.astro";
 import WindowMessage from "./WindowMessage.astro";
@@ -85,7 +86,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
 
     <section class="sk-app-wiki" data-wiki aria-label="Wiki page">
       <header class="sk-app-head">
-        <button type="button" class="sk-app-back sk-app-wiki-back" data-go="home" aria-label="Back to the channels">←</button>
+        <button type="button" class="sk-app-back sk-app-list-back" data-list-open aria-label="All pages">←</button>
         <strong>Wiki</strong>
       </header>
       <article class="sk-app-page sk-app-wiki-page">
@@ -103,6 +104,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       {channels.map((channel) => (
         <section class="sk-app-pane" data-pane={channel.id} data-name={channel.name} data-placeholder={`Message #${channel.name}`} hidden={channel.id !== "support"}>
           <header class="sk-app-head">
+            <button type="button" class="sk-app-back sk-app-list-back" data-list-open aria-label="All channels">←</button>
             <strong># {channel.name}</strong>
             <span class="sk-app-topic">{channel.topic}</span>
             <span class="sk-app-stack">
@@ -126,6 +128,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
         return (
           <section class="sk-app-pane" data-pane={direct.id} data-name={person.name} data-placeholder={`Message ${person.name}`} data-direct={direct.with === "agent" ? "agent" : "person"} hidden>
             <header class="sk-app-head">
+              <button type="button" class="sk-app-back sk-app-list-back" data-list-open aria-label="All direct messages">←</button>
               <FaceAvatar color={person.color} face={person.face} />
               <strong>{person.name}</strong>
               <span class="sk-app-topic">{direct.topic}</span>
@@ -391,6 +394,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     // latest thread, and closes in one without threads, so it never shows a
     // thread from somewhere else.
     function openPane(id: string) {
+      showList(false);
       app!.dataset.channel = id;
       app!.querySelectorAll<HTMLElement>("[data-pane]").forEach((pane) => (pane.hidden = pane.dataset.pane !== id));
       app!.querySelectorAll<HTMLElement>("[data-channel-button]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.channelButton === id)));
@@ -404,6 +408,11 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       scrollDown(pane.querySelector<HTMLElement>("[data-log]")!);
       syncKeybar();
     }
+
+    // On a phone a section shows its list (channels, DMs or pages) or one
+    // conversation or page at a time; opening one leaves the list.
+    const phone = window.matchMedia("(max-width: 900px)");
+    const showList = (show: boolean) => app!.toggleAttribute("data-list", show);
 
     function showSection(section: string) {
       app!.dataset.section = section;
@@ -427,6 +436,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
 
     function openWiki(key: string) {
       if (!pages[key]) return;
+      showList(false);
       wikiPage = key;
       showSection("wiki");
       wiki.querySelector<HTMLElement>("[data-wiki-draft]")!.hidden = key !== "support" || confirmed();
@@ -457,6 +467,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     // its own DM it answers everything, mention or not; in a DM with a person
     // it stays out.
     async function askInChannel(text: string) {
+      showList(false);
       const pane = paneOf(app!.dataset.channel!);
       const log = pane.querySelector<HTMLElement>("[data-log]")!;
       const message = buildMessage("jordan", text);
@@ -503,8 +514,12 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       const target = event.target as HTMLElement;
 
       const section = target.closest<HTMLElement>("[data-go]")?.dataset.go;
-      if (section === "wiki") return openWiki(wikiPage);
-      if (section) return showSection(section);
+      if (section) {
+        if (section === "wiki") openWiki(wikiPage);
+        else showSection(section);
+        return showList(phone.matches);
+      }
+      if (target.closest("[data-list-open]")) return showList(true);
 
       const wikiButton = target.closest<HTMLElement>("[data-wiki-page]");
       if (wikiButton) return openWiki(wikiButton.dataset.wikiPage!);
@@ -578,7 +593,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     });
 
     // Narrow screens start on the channel; a reply count opens the thread over it.
-    if (window.matchMedia("(max-width: 900px)").matches) {
+    if (phone.matches) {
       app.dataset.panel = "closed";
       panelWanted = false;
     }
