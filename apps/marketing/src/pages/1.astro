@@ -293,25 +293,28 @@ const CLOUD_DEPLOY_URL = "https://cloud.sabha.co";
           <p class="sk-try">Try it: press Confirm, or Edit the new line first.</p>
         </section>
 
-        {/* What the agent reads: open channels by rule, never private ones or
-            other people's DMs, and a member's own DM read-only. */}
+        {/* Slack history: the importer's review step, before anything is
+            written. Self-hosted only until sabha.co can import. */}
         <section class="sk-frame sk-card-section">
           <CrayonFrame color="#D99A10" seed={11} width={548} height={600} />
-          <h2>Open channels only.<br />Your DMs stay yours.</h2>
-          <p>The agent reads what the whole team can read. Private channels and other people's DMs stay out, and your DM with it never reaches the wiki.</p>
+          <h2>Bring your Slack<br />history with you.</h2>
+          <p>Upload a Slack export. Channels, people, threads and reactions come across the way your team remembers them, and nobody gets a single notification.</p>
           <div class="sk-stage sk-stage--marigold sk-grain">
-            <div class="sk-reach">
-              <p class="sk-reach-head"><FaceAvatar color={people.agent.color} face="agent" /> What Sabha Agent reads</p>
-              <ul>
-                <li class="sk-reach-yes"><i>✓</i><strong># support</strong><small>Open channel</small></li>
-                <li class="sk-reach-yes"><i>✓</i><strong># general</strong><small>Open channel</small></li>
-                <li class="sk-reach-no"><i>✕</i><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>leadership</span><small>Private channel</small></li>
-                <li class="sk-reach-no"><i>✕</i><span>Ravi and Hannah</span><small>Their DM</small></li>
-                <li class="sk-reach-own"><i>◐</i><strong>Your DM with it</strong><small>Read-only, never the wiki</small></li>
-              </ul>
+            <div class="sk-import">
+              <p class="sk-import-head">
+                <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" /><path d="M14 7v10m0 0-4-4m4 4 4-4M8 20h12" /></svg>
+                <span><strong>Import from Slack</strong><code>northwind-slack-export.zip</code></span>
+              </p>
+              <dl>
+                <div><dt>Channels</dt><dd>42</dd></div>
+                <div><dt>People</dt><dd>18</dd></div>
+                <div><dt>Messages</dt><dd>128,406</dd></div>
+                <div><dt>Threads and reactions</dt><dd class="sk-import-kept">Kept</dd></div>
+              </dl>
+              <p class="sk-import-foot"><span>Nothing is written until you start.</span><span class="sk-chip sk-chip--ink">Start import</span></p>
             </div>
           </div>
-          <p class="sk-try">The app enforces this, not a prompt.</p>
+          <p class="sk-try">On a self-hosted Sabha for now. <a href="/docs/workspace/slack-import/">How import works</a></p>
         </section>
       </div>
 
@@ -326,6 +329,7 @@ const CLOUD_DEPLOY_URL = "https://cloud.sabha.co";
             <li><span class="sk-tick">✓</span> Read</li>
             <li><span class="sk-tick">✓</span> Search</li>
             <li><span class="sk-tick sk-tick--wait">◐</span> Changes wait for Confirm</li>
+            <li><span class="sk-tick">✓</span> Open channels only, never private ones or others' DMs</li>
           </ul>
           <p class="sk-connection-summary" data-connection-summary>The agent can read 2 of 3 projects. It asks before it opens a PR.</p>
           <p class="sk-try">Try it: tick or untick a project.</p>
@@ -576,7 +580,9 @@ const CLOUD_DEPLOY_URL = "https://cloud.sabha.co";
         observer.disconnect();
         setTimeout(() => { together.dataset.state = "done"; }, 2400);
       }, { threshold: 0.5 });
-      observer.observe(together);
+      // The card, not the section: on a phone the section is taller than
+      // the screen and would never be half in view.
+      observer.observe(together.querySelector(".sk-thread-card") ?? together);
     }
     together.addEventListener("click", (event) => {
       const action = (event.target as HTMLElement).closest<HTMLElement>("[data-together-action]")?.dataset.togetherAction;
