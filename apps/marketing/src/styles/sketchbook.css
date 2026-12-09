@@ -147,11 +147,18 @@
 
 /* Hero */
 
+/* The site header sits on the sky, so the hero leaves room for it. */
 .sk-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 72px 24px 170px;
+  padding: 148px 24px 170px;
+}
+
+@media (max-width: 834px) {
+  .sk-hero {
+    padding-top: 116px;
+  }
 }
 
 .sk-hero-copy {

@@ -9,6 +9,7 @@ import "../styles/landing.css";
 interface Props {
   title?: string;
   description?: string;
+  headerOnSky?: boolean;
 }
 
 const DEFAULT_TITLE = "Sabha — The Agent-Native, Open-Source Alternative to Slack";
@@ -49,7 +50,7 @@ const ogImage = siteUrl("/_site/sabha-og.jpg");
   </head>
 
   <body>
-    <Header />
+    <Header onSky={Astro.props.headerOnSky} />
     <main class="landing">
       <slot />
     </main>
