@@ -183,7 +183,7 @@
   text-decoration: none;
 }
 
-.sk-badge span {
+.sk-badge-new {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--sk-marigold);
@@ -2883,6 +2883,23 @@
 
   .sk-thread-log {
     padding-inline: 14px;
+  }
+}
+
+/* A phone gets a shorter page: copy written for the small screen, and no
+   pieces it can't use (keyboard search, the desktop sidebar) or has already
+   seen. Two classes, so they beat each piece's own display. */
+.sk-page .sk-on-phone {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sk-page .sk-off-phone {
+    display: none;
+  }
+
+  .sk-page .sk-on-phone {
+    display: revert;
   }
 }
 

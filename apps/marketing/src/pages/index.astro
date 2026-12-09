@@ -93,14 +93,14 @@ const softwareApplication = {
       <MorningSky name="hero" horizon />
 
       <div class="sk-hero-copy">
-        <a class="sk-badge" href="/openclaw"><span>New</span> Bring your own bots: OpenClaw and Hermes</a>
+        <a class="sk-badge" href="/openclaw"><span class="sk-badge-new">New</span><span>Bring your own bots<span class="sk-off-phone">: OpenClaw and Hermes</span></span></a>
         <h1>Team chat where people <em>and agents work together.</em></h1>
-        <p class="sk-hero-sub">Lighter than Slack, open source, and no per-seat bill. One built-in agent answers from your company brain, and the bots you already run can join.</p>
+        <p class="sk-hero-sub"><span class="sk-off-phone">Lighter than Slack, open source, and no per-seat bill. One built-in agent answers from your company brain, and the bots you already run can join.</span><span class="sk-on-phone">Team chat with an AI agent built in. Open source, and no per-seat bill.</span></p>
         <div class="sk-cta-row">
           <a class="sk-btn sk-btn--primary" href={SIGN_UP_PATH}>Create a workspace</a>
-          <a class="sk-btn sk-btn--glass" href={GITHUB_URL} target="_blank" rel="noopener">Star on GitHub</a>
+          <a class="sk-btn sk-btn--glass sk-off-phone" href={GITHUB_URL} target="_blank" rel="noopener">Star on GitHub</a>
         </div>
-        <p class="sk-fine">Try it with your team today. No card. Self-host it any time.</p>
+        <p class="sk-fine"><span class="sk-off-phone">Try it with your team today. </span>No card. Self-host it any time.</p>
       </div>
 
       <HeroWindow />
@@ -148,8 +148,8 @@ const softwareApplication = {
           <div class="sk-brain-events">
             <p class="sk-brain-label">This week, everywhere</p>
             <ul>
-              {brain.map((item) => (
-                <li class={`sk-brain-event sk-team--${item.team}`} data-team={item.team} tabindex="0">
+              {brain.map((item, index) => (
+                <li class:list={["sk-brain-event", `sk-team--${item.team}`, { "sk-off-phone": index >= 3 }]} data-team={item.team} tabindex="0">
                   <small>{item.tool && <ToolLogo tool={item.tool} />}{item.tool ? `${item.tool} · ${item.where}` : item.where}</small>
                   <span>{item.happened}</span>
                 </li>
@@ -163,8 +163,8 @@ const softwareApplication = {
               <span><strong>Company brain</strong><small>Wiki · 128 pages · written by your team</small></span>
             </header>
             <ul>
-              {brain.map((item) => (
-                <li class={`sk-brain-page sk-team--${item.team}`} data-team={item.team}>
+              {brain.map((item, index) => (
+                <li class:list={["sk-brain-page", `sk-team--${item.team}`, { "sk-off-phone": index >= 3 }]} data-team={item.team}>
                   <span><strong>{item.page}</strong><small>{item.fact}</small></span>
                   <time>{item.updated}</time>
                 </li>
@@ -203,7 +203,7 @@ const softwareApplication = {
           <span class="sk-eyebrow sk-eyebrow--coral">People and agents</span>
           <h2>Your team and its agents, in the same thread.</h2>
           <p>Ask the built-in agent what the team already knows. Hand the work to the bots you run. Nothing changes in your tools until a person confirms.</p>
-          <ul class="sk-cast">
+          <ul class="sk-cast sk-off-phone">
             <li><FaceAvatar color={people.hannah.color} face={people.hannah.face} /><span><strong>People</strong>Ask, decide, and confirm anything that changes.</span></li>
             <li><FaceAvatar color={people.agent.color} face="agent" /><span><strong>Sabha Agent, built in</strong>Answers from your wiki and reads the tools you connect.</span></li>
             <li><span class="sk-av sk-av--rose">C</span><span><strong>The bots you bring</strong>OpenClaw, Hermes or your own, each with its own key and channels.</span></li>
@@ -314,7 +314,7 @@ const softwareApplication = {
 
         {/* Slack history: the importer's review step, before anything is
             written. Self-hosted only until sabha.co can import. */}
-        <section class="sk-frame sk-card-section">
+        <section class="sk-frame sk-card-section sk-off-phone">
           <CrayonFrame color="#D99A10" seed={11} width={548} height={600} />
           <h2>Bring your Slack<br />history with you.</h2>
           <p>Upload a Slack export. Channels, people, threads and reactions come across the way your team remembers them, and nobody gets a single notification.</p>
@@ -344,7 +344,7 @@ const softwareApplication = {
           <span class="sk-eyebrow sk-eyebrow--forest">Connections over MCP</span>
           <h2>Let it into your tools.<br />Only where you say.</h2>
           <p>GitHub, Linear, Jira, Notion and Sentry, each through its own MCP server. Connect one shared account for the agent, or your own, used only when you ask.</p>
-          <ul class="sk-ticks">
+          <ul class="sk-ticks sk-off-phone">
             <li><span class="sk-tick">✓</span> Read</li>
             <li><span class="sk-tick">✓</span> Search</li>
             <li><span class="sk-tick sk-tick--wait">◐</span> Changes wait for Confirm</li>
@@ -372,10 +372,10 @@ const softwareApplication = {
       <section class="sk-board">
         <span class="sk-eyebrow">At home on day one</span>
         <h2>If you've used Slack,<br />you already know your way around.</h2>
-        <p class="sk-board-sub">Channels on the left, threads on the side, the same habits all day. Nobody needs training, just an invite.</p>
+        <p class="sk-board-sub"><span class="sk-off-phone">Channels on the left, threads on the side, the same habits all day.</span><span class="sk-on-phone">Channels, threads and the same habits all day.</span> Nobody needs training, just an invite.</p>
 
         <div class="sk-home">
-          <figure class="sk-home-piece sk-home-piece--channels">
+          <figure class="sk-home-piece sk-home-piece--channels sk-off-phone">
             <figcaption class="sk-hand">Channels and DMs,<br />right where you'd look<svg class="sk-hand-arrow" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 4 C 24 6 36 14 40 34" /><path d="M33 28 L 40 35 L 45 27" /></svg></figcaption>
             <div class="sk-home-sidebar" aria-hidden="true">
               <div class="sk-home-sidebar-head"><strong>Demo Company <AppIcon name="caret" /></strong><span>11 members · 1 here now</span></div>
@@ -404,7 +404,7 @@ const softwareApplication = {
             </div>
           </figure>
 
-          <figure class="sk-home-piece sk-home-piece--jump">
+          <figure class="sk-home-piece sk-home-piece--jump sk-off-phone">
             <div class="sk-home-card sk-home-jump" aria-hidden="true">
               <p class="sk-home-jump-input"><AppIcon name="search" /> <span class="sk-home-query">rav<i></i></span> <kbd>⌘K</kbd></p>
               <ul>
@@ -515,15 +515,15 @@ const softwareApplication = {
           <div>
             <h3>Your wiki, as markdown</h3>
             <p>Download the company brain as an Open Knowledge Format bundle.</p>
-            <pre class="sk-keep-code sk-keep-code--light"><b>company-brain/</b>
+            <pre class="sk-keep-code sk-keep-code--light sk-off-phone"><b>company-brain/</b>
   customers/acme.md
   people/time-off.md
   support/refunds.md</pre>
           </div>
           <div>
             <h3>Read every line</h3>
-            <p>Sabha is on <a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a> under MIT. A self-hosted install starts here:</p>
-            <pre class="sk-keep-code"><i>$</i> git clone github.com/sabha-co/sabha
+            <p>Sabha is on <a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a> under MIT.<span class="sk-off-phone"> A self-hosted install starts here:</span></p>
+            <pre class="sk-keep-code sk-off-phone"><i>$</i> git clone github.com/sabha-co/sabha
 <i>$</i> cd sabha
 <i>$</i> kamal setup</pre>
           </div>

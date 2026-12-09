@@ -8,6 +8,7 @@ import { headerNav, SIGN_IN_PATH, SIGN_UP_PATH } from "./site";
 // onSky lays the header over a page's painted sky instead of a white bar:
 // the page starts its sky at the top and leaves room for the header. Sign in
 // becomes a glass pill, and the page's own hero carries Create a workspace.
+// It has no phone menu: on a phone the footer carries the links.
 interface Props {
   onSky?: boolean;
 }
@@ -32,21 +33,24 @@ const { onSky = false } = Astro.props;
       <a href={SIGN_UP_PATH} class="site-sign-up">Create a workspace</a>
     </div>
 
-    <button class="site-menu-toggle" popovertarget="site-menu" aria-label="Menu">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg>
-      <svg class="site-menu-close" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"></path></svg>
-    </button>
+    {!onSky && (
+      <>
+        <button class="site-menu-toggle" popovertarget="site-menu" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg>
+        </button>
 
-    <div id="site-menu" class="site-menu" popover>
-      {headerNav.map((link) => (
-        <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener" : undefined}>
-          {link.label}
-        </a>
-      ))}
-      <hr />
-      <a href={SIGN_IN_PATH} class="site-sign-in">Sign in</a>
-      <a href={SIGN_UP_PATH} class="site-sign-up">Create a workspace</a>
-    </div>
+        <div id="site-menu" class="site-menu" popover>
+          {headerNav.map((link) => (
+            <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener" : undefined}>
+              {link.label}
+            </a>
+          ))}
+          <hr />
+          <a href={SIGN_IN_PATH} class="site-sign-in">Sign in</a>
+          <a href={SIGN_UP_PATH} class="site-sign-up">Create a workspace</a>
+        </div>
+      </>
+    )}
   </nav>
 </header>
 
@@ -158,10 +162,6 @@ const { onSky = false } = Astro.props;
     cursor: pointer;
   }
 
-  .site-menu-close {
-    display: none;
-  }
-
   .site-menu {
     inset: 4.75rem var(--gutter) auto;
     width: auto;
@@ -271,8 +271,7 @@ const { onSky = false } = Astro.props;
     display: none;
   }
 
-  .site-header--sky .site-actions .site-sign-in,
-  .site-header--sky .site-menu-toggle {
+  .site-header--sky .site-actions .site-sign-in {
     border: 1px solid var(--sky-edge);
     border-radius: 999px;
     background: var(--sky-glass);
@@ -284,60 +283,8 @@ const { onSky = false } = Astro.props;
     font-weight: 600;
   }
 
-  .site-header--sky .site-menu-toggle {
-    padding: 0.5625rem;
-  }
-
-  .site-header--sky .site-menu {
-    inset-block-start: 4.5rem;
-    border: 0;
-    border-radius: 18px;
-    box-shadow: 0 18px 40px rgb(30 34 87 / 0.25);
-    color: var(--sky-ink);
-  }
-
-  .site-header--sky .site-menu:popover-open {
-    gap: 0;
-    padding: 0.5rem;
-  }
-
-  .site-header--sky .site-menu a {
-    padding: 0.75rem 0.875rem;
-    color: var(--sky-ink);
-    font-size: 1.0625rem;
-    font-weight: 500;
-  }
-
-  .site-header--sky .site-menu hr {
-    margin: 0.25rem 0 0.5rem;
-  }
-
-  /* The toggle shows a close mark while the menu is open. */
-  .site-header--sky:has(.site-menu:popover-open) .site-menu-toggle svg {
-    display: none;
-  }
-
-  .site-header--sky:has(.site-menu:popover-open) .site-menu-toggle .site-menu-close {
-    display: block;
-  }
-
-  .site-header--sky .site-menu .site-sign-in {
-    display: none;
-  }
-
-  .site-header--sky .site-menu .site-sign-up {
-    border-radius: 999px;
-    background: #e42313;
-    color: #fff;
-    font-weight: 600;
-  }
-
   @media (max-width: 834px) {
     .site-header--sky .site-actions {
-      display: flex;
-    }
-
-    .site-header--sky .site-menu-toggle {
       display: flex;
     }
 
