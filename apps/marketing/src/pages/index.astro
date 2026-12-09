@@ -1,9 +1,65 @@
 ---
+// The homepage, in the "sketchbook" look: a working chat window on a
+// morning sky, then each benefit as one picture in a hand-drawn frame.
 import Marketing from "../layouts/Marketing.astro";
 import AgentIcon from "../components/AgentIcon.astro";
-import BrainLoop from "../components/BrainLoop.astro";
+import CrayonFrame from "../components/CrayonFrame.astro";
+import MorningSky from "../components/MorningSky.astro";
+import HeroWindow from "../components/HeroWindow.astro";
+import ToolLogo, { type Tool } from "../components/ToolLogo.astro";
+import AppIcon from "../components/AppIcon.astro";
+import FaceAvatar from "../components/FaceAvatar.astro";
+import { people } from "../components/hero-window-data";
 import { GITHUB_URL, SIGN_UP_PATH, SITE_URL } from "@sabha/theme/site";
-import "../styles/home.css";
+import "../styles/sketchbook.css";
+
+// What happened this week, the wiki page the agent wrote it into, and a
+// question someone asked later that the page answers. Pages are listed in
+// the brain in this order, so the threads below line up with them.
+const brain = [
+  {
+    team: "sales", where: "# sales", happened: "Acme signed: 15% off until 31 March.",
+    page: "Customers › Acme", fact: "15% off until 31 March", updated: "Just now",
+    asker: "Hannah in # support", ask: "what did Acme sign?", answer: "15% off until 31 March.", from: "From # sales, today",
+  },
+  {
+    team: "people", where: "# people", happened: "Leave is 25 days a year from January.",
+    page: "People › Time off", fact: "25 days a year from January", updated: "2h ago",
+    asker: "Ravi in # general", ask: "how much leave do we get now?", answer: "25 days a year, from January.", from: "From # people, 2h ago",
+  },
+  {
+    team: "engineering", where: "# engineering", tool: "Sentry", happened: "Deploy broke on a migration lock.",
+    page: "Incidents › 4 Dec deploy", fact: "A migration lock, and the fix", updated: "Yesterday",
+    asker: "Jordan in # product", ask: "why did Tuesday's deploy fail?", answer: "A migration lock. It's fixed.", from: "From Sentry and # engineering",
+  },
+  {
+    team: "marketing", where: "# marketing", happened: "Use the ink mark, not the red one.",
+    page: "Brand › Logo", fact: "The ink mark, everywhere", updated: "Mon",
+    asker: "Priya in # sales", ask: "which logo goes on the deck?", answer: "The ink mark.", from: "From # marketing, Monday",
+  },
+  {
+    team: "support", where: "# support", tool: "Linear", happened: "OPS-412 done: refunds now 30 days.",
+    page: "Support › Refunds", fact: "30 days, no questions asked", updated: "Mon",
+    asker: "Hannah in # support", ask: "is the refund rule still 14 days?", answer: "No, 30 days now.", from: "From Linear and # support",
+  },
+] satisfies { team: string; where: string; tool?: Tool; happened: string; page: string; fact: string; updated: string; asker: string; ask: string; answer: string; from: string }[];
+
+// The threads run from each event card to its page row, and a dotted one
+// from the page to the answer that cites it. Rows are fixed heights in
+// sketchbook.css (event 54 + 10 gap from 24, page 51 from 76).
+const threads = brain.map(({ team }, index) => {
+  const from = 51 + 64 * index;
+  const to = 101.5 + 51 * index;
+  return {
+    team,
+    into: `M290 ${from} C 345 ${from} 345 ${to} 410 ${to}`,
+    out: `M750 ${to} C 790 ${to} 776 198 812 198`,
+  };
+});
+// The agent's own connections, and the bots a team brings through the apps
+// API: two different doors, so the strip keeps them apart.
+const connected: Tool[] = ["GitHub", "Linear", "Jira", "Notion", "Sentry"];
+const bots: Tool[] = ["OpenClaw", "Hermes", "Any bot on the API"];
 
 const CLOUD_DEPLOY_URL = "https://cloud.sabha.co";
 
@@ -26,443 +82,548 @@ const softwareApplication = {
     "url": SITE_URL
   }
 };
-
-const reasons = [
-  { title: "No per-seat pricing", body: "Add the whole team, contractors and guests included." },
-  { title: "Nothing new to learn", body: "Channels, threads and DMs, where your team expects them." },
-  { title: "Your model, your key", body: "Use Anthropic, OpenAI, Google or any OpenAI-compatible server, on your own account." },
-  { title: "Ask instead of search", body: "The agent finds the answer and shows you where it came from." },
-];
-
-const teams = [
-  { channel: "sales", person: "Ana", avatar: "ana", ask: "What did we promise Acme about SSO?", answer: "SSO ships in March, SAML first.", page: "Q1 roadmap", by: "Engineering", team: "engineering" },
-  { channel: "marketing", person: "Leo", avatar: "leo", ask: "Which customers can we name in the launch post?", answer: "Acme and Northwind said yes. Ask Ana before anyone else.", page: "Customer references", by: "Sales", team: "sales" },
-  { channel: "people", person: "Priya", avatar: "priya", ask: "How should the job post describe the company?", answer: "Use the one-liner and keep it plain. No “rockstars”.", page: "Brand voice", by: "Marketing", team: "marketing" },
-  { channel: "engineering", person: "Jason", avatar: "jason", ask: "Can I expense a second monitor?", answer: "Yes, up to $300. Keep the receipt.", page: "Equipment policy", by: "People", team: "people" },
-];
-
-const connections = ["GitHub", "Linear", "Jira", "Notion", "Sentry"];
 ---
 
 <Marketing>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(softwareApplication)} />
 
-  {/* Hero */}
-  <section class="landing-hero home-hero">
-    <div class="landing-inner landing-hero-inner">
-      <div class="landing-hero-text">
-        <h1>Team chat where people and agents work together.</h1>
-        <p class="landing-hero-sub">Lighter than Slack, open source, and no per-seat bill.</p>
-      </div>
-      <div class="landing-cta-row">
-        <a href={SIGN_UP_PATH} class="landing-btn-primary">
-          Create a workspace
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-        </a>
-        <a href={GITHUB_URL} target="_blank" rel="noopener" class="landing-btn-secondary">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg>
-          Star on GitHub
-        </a>
-      </div>
+  <div class="sk-page">
+    {/* Hero: a working window under a morning sky */}
+    <section class="sk-sky-band sk-grain sk-hero">
+      <MorningSky name="hero" horizon />
 
-      <div class="home-panel home-hero-stage" aria-hidden="true">
-        <img class="home-shot home-shot--hero" src="/_site/screenshots/home-hero.webp" width="2880" height="1626" alt="" />
-      </div>
-
-      <ul class="home-reasons">
-        {reasons.map((reason) => (
-          <li>
-            <h3>{reason.title}</h3>
-            <p>{reason.body}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <div class="landing-divider"></div>
-
-  {/* One agent for the whole company */}
-  <section id="features" class="landing-section home-features">
-    <div class="landing-inner">
-      <div class="landing-section-header">
-        <span class="landing-label">FOR EVERY TEAM</span>
-        <h2>One agent for the whole company.</h2>
-        <p class="landing-section-sub">Sales asks about the roadmap. Engineering asks about the expense policy. The agent answers both from what the other team wrote down.</p>
-      </div>
-
-      <div class="home-panel home-teams" aria-hidden="true">
-        <div class="home-teams-cards">
-          {teams.map((team) => (
-            <div class="home-card home-team">
-              <div class="home-card-title"># {team.channel}</div>
-              <div class="home-team-body">
-                <div class="home-msg home-msg--small">
-                  <span class={`home-av home-av--sm home-av--${team.avatar}`}></span>
-                  <div><div class="home-msg-name">{team.person}</div><p>{team.ask}</p></div>
-                </div>
-                <div class="home-msg home-msg--small">
-                  <AgentIcon size="sm" />
-                  <div><div class="home-msg-name">Sabha Agent</div><p>{team.answer}</p></div>
-                </div>
-                <div class="home-team-source"><span class={`home-dot home-dot--${team.team}`}></span><strong>{team.page}</strong> · by {team.by}</div>
-              </div>
-            </div>
-          ))}
+      <div class="sk-hero-copy">
+        <a class="sk-badge" href="/openclaw"><span>New</span> Bring your own bots: OpenClaw and Hermes</a>
+        <h1>Team chat where people <em>and agents work together.</em></h1>
+        <p class="sk-hero-sub">Lighter than Slack, open source, and no per-seat bill. One built-in agent answers from your company brain, and the bots you already run can join.</p>
+        <div class="sk-cta-row">
+          <a class="sk-btn sk-btn--primary" href={SIGN_UP_PATH}>Create a workspace</a>
+          <a class="sk-btn sk-btn--glass" href={GITHUB_URL} target="_blank" rel="noopener">Star on GitHub</a>
         </div>
-        <div class="home-teams-legend">
-          <strong>One company brain, kept by every team</strong>
-          <span><span class="home-dot home-dot--sales"></span>Sales</span>
-          <span><span class="home-dot home-dot--marketing"></span>Marketing</span>
-          <span><span class="home-dot home-dot--people"></span>People</span>
-          <span><span class="home-dot home-dot--engineering"></span>Engineering</span>
+        <p class="sk-fine">Try it with your team today. No card. Self-host it any time.</p>
+      </div>
+
+      <HeroWindow />
+    </section>
+
+    <div class="sk-paper">
+      {/* The tools the agent reads, and the bots a team brings */}
+      <section class="sk-works">
+        <div>
+          <p>The agent reads the tools you connect</p>
+          <ul>
+            {connected.map((tool) => (
+              <li><ToolLogo tool={tool} />{tool}</li>
+            ))}
+          </ul>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="landing-divider"></div>
-
-  <section class="landing-section">
-    <div class="landing-inner home-row">
-      <BrainLoop />
-      <div class="home-row-text">
-        <span class="landing-label">COMPANY BRAIN</span>
-        <h2>The company brain, written as a wiki by your team.</h2>
-        <ul class="home-points">
-          <li>Anyone can write a page or fix one</li>
-          <li>The agent drafts, a person confirms</li>
-          <li>Every edit has a name and a history</li>
-          <li>Fix it once, and it's right for everyone</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <div class="landing-divider"></div>
-
-  <section class="landing-section">
-    <div class="landing-inner home-row home-row--reverse">
-      <div class="home-panel home-row-panel" aria-hidden="true">
-        <img class="home-shot home-shot--answer" src="/_site/screenshots/home-answer.webp" width="834" height="1260" alt="" loading="lazy" />
-      </div>
-      <div class="home-row-text">
-        <span class="landing-label">ANSWERS WITH SOURCES</span>
-        <h2>Every answer shows where it came from.</h2>
-        <ul class="home-points">
-          <li>@mention the agent in any open channel</li>
-          <li>It links the pages it used</li>
-          <li>One click opens the source, ready to fix</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <div class="landing-divider"></div>
-
-  <section class="landing-section">
-    <div class="landing-inner home-row">
-      <div class="home-panel home-row-panel home-connections" aria-hidden="true">
-        <div class="home-card home-support">
-          <div class="home-card-title"># support</div>
-          <div class="home-support-body">
-            <div class="home-msg">
-              <span class="home-av home-av--maya"></span>
-              <div><div class="home-msg-name">Maya</div><p><strong>@Sabha Agent</strong> where are we on the iOS double push?</p></div>
-            </div>
-            <div class="home-msg">
-              <AgentIcon />
-              <div class="home-msg-body">
-                <div class="home-msg-name">Sabha Agent</div>
-                <p>Fixed in PR #482, merged yesterday. OPS-412 is Done, and Sentry has seen no new events since 14:00.</p>
-                <div class="home-checked">
-                  <span>Checked over MCP</span>
-                  <span class="home-tool"><span class="home-logo home-logo--github"></span>GitHub</span>
-                  <span class="home-tool"><span class="home-logo home-logo--linear"></span>Linear</span>
-                  <span class="home-tool"><span class="home-logo home-logo--sentry"></span>Sentry</span>
-                </div>
-                <div class="home-confirm">
-                  <p>Resolve the Sentry issue?</p>
-                  <span class="home-chip home-chip--ink">Confirm</span>
-                  <span class="home-chip">Not now</span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div>
+          <p>Bring the bots you already run</p>
+          <ul>
+            {bots.map((tool) => (
+              <li><ToolLogo tool={tool} />{tool}</li>
+            ))}
+          </ul>
         </div>
-        <div class="home-tiles">
-          {connections.map((name) => (
-            <span class="home-tile"><span class={`home-logo home-logo--${name.toLowerCase()}`}></span>{name}</span>
-          ))}
-          <span class="home-tile home-tile--more">+ more</span>
+      </section>
+
+      {/* Every team talks, one brain remembers */}
+      <section class="sk-frame sk-flow" id="features">
+        <CrayonFrame color="#4B63D6" seed={3} height={660} />
+        <div class="sk-split-head">
+          <h2>Every team talks.<br />One brain remembers.</h2>
+          <p>The agent follows every open channel and the tools you connect, and writes what your team decides into a wiki. Ask it anything and it answers from that page, with the source.</p>
         </div>
-      </div>
-      <div class="home-row-text">
-        <span class="landing-label">CONNECTIONS OVER MCP</span>
-        <h2>It works in the tools you already use.</h2>
-        <ul class="home-points">
-          <li>GitHub, Linear, Jira, Notion, Sentry and more, through each one's own MCP server</li>
-          <li>One shared account for the agent, set up once</li>
-          <li>Or your own, used only when you ask</li>
-          <li>Reads at once; changes wait for Confirm</li>
-        </ul>
-      </div>
-    </div>
-  </section>
 
-  <div class="landing-divider"></div>
+        <div class="sk-brain">
+          <svg class="sk-brain-threads" viewBox="0 0 1040 400" fill="none" aria-hidden="true">
+            {threads.map((thread) => (
+              <path class={`sk-brain-thread sk-team--${thread.team}`} data-team={thread.team} d={thread.into} />
+            ))}
+            {threads.map((thread) => (
+              <path class={`sk-brain-cite sk-team--${thread.team}`} data-team={thread.team} d={thread.out} />
+            ))}
+          </svg>
 
-  <section class="landing-section">
-    <div class="landing-inner home-row home-row--reverse">
-      <div class="home-panel home-row-panel" aria-hidden="true">
-        <div class="home-card home-app-card">
-          <div class="home-app-card-head">
-            <span class="home-av home-av--jira"></span>
-            <strong>Jira</strong>
-            <span class="home-tag">App</span>
-            <time>10:42</time>
+          <div class="sk-brain-events">
+            <p class="sk-brain-label">This week, everywhere</p>
+            <ul>
+              {brain.map((item) => (
+                <li class={`sk-brain-event sk-team--${item.team}`} data-team={item.team} tabindex="0">
+                  <small>{item.tool && <ToolLogo tool={item.tool} />}{item.tool ? `${item.tool} · ${item.where}` : item.where}</small>
+                  <span>{item.happened}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div class="home-app-card-issue">
-            <strong>OPS-412 · Push arrives twice on iOS</strong>
-            <div class="home-app-card-fields">
-              <span>Priority <b>High</b></span>
-              <span>Assignee <b>Maya</b></span>
-            </div>
-            <div class="home-app-card-actions">
-              <span class="home-chip">Take it</span>
-              <span class="home-chip">Open in Jira</span>
-            </div>
-          </div>
-        </div>
-        <div class="home-tiles">
-          {["Notion", "Linear", "GitHub", "Sentry"].map((name) => (
-            <span class="home-tile"><span class={`home-logo home-logo--${name.toLowerCase()}`}></span>{name}</span>
-          ))}
-          <span class="home-tile home-tile--more">+ more</span>
-        </div>
-      </div>
-      <div class="home-row-text">
-        <span class="landing-label">SPEAKS SLACK</span>
-        <h2>Bring the apps you use with Slack.</h2>
-        <ul class="home-points">
-          <li>Notion, Jira, Linear, GitHub and more</li>
-          <li>Messages, commands and webhooks, Slack-shaped</li>
-          <li>A Slack app moves over with small changes</li>
-        </ul>
-      </div>
-    </div>
-  </section>
 
-  <div class="landing-divider"></div>
-
-  <section class="landing-section">
-    <div class="landing-inner home-row">
-      <div class="home-panel home-row-panel" aria-hidden="true">
-        <div class="home-card home-bots">
-          <div class="home-eyebrow">Bots in this team</div>
-          <div class="home-bot">
-            <span class="home-av home-av--lg home-av--openclaw"></span>
-            <div><strong>OpenClaw</strong><span>Jason's bot · reads # engineering</span></div>
-            <em>● Connected</em>
-          </div>
-          <div class="home-bot">
-            <span class="home-av home-av--lg home-av--hermes"></span>
-            <div><strong>Hermes</strong><span>Ops bot · answers in # support</span></div>
-            <em>● Connected</em>
-          </div>
-          <div class="home-bot">
-            <span class="home-av home-av--lg home-av--empty"></span>
-            <div><strong>Your own bot</strong><span>Through the API · any channel it's invited to</span></div>
-            <em class="home-bot-add">+ Add</em>
-          </div>
-        </div>
-      </div>
-      <div class="home-row-text">
-        <span class="landing-label">BRING YOUR OWN BOTS</span>
-        <h2>Bring the AI bots you already run.</h2>
-        <ul class="home-points">
-          <li>Ready-made for <a href="/openclaw" class="landing-link">OpenClaw</a> and Hermes</li>
-          <li>An open API for any bot you host</li>
-          <li>They read, reply, thread and react like members</li>
-          <li>Each gets its own key and permissions</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <div class="landing-divider"></div>
-
-  {/* Feel at home */}
-  <section class="landing-section">
-    <div class="landing-inner">
-      <div class="landing-section-header">
-        <span class="landing-label">FEEL AT HOME</span>
-        <h2 class="home-wide-title">Everything you use in Slack, minus the sprawl.</h2>
-        <p class="landing-section-sub">Your team switches on Monday and nobody needs a training session.</p>
-      </div>
-
-      <ul class="home-homes">
-        <li>
-          <div class="home-panel home-home-stage" aria-hidden="true">
-            <div class="home-card home-channels">
-              <span># general</span>
-              <span class="is-current"># engineering <b>3</b></span>
-              <span class="home-channels-thread">↳ Push gating · 4 replies</span>
-              <span>▤ ideas</span>
-            </div>
-          </div>
-          <h3>Channels and threads</h3>
-          <p>Open, private and forum channels. Threads that stay out of the way.</p>
-        </li>
-        <li>
-          <div class="home-panel home-home-stage" aria-hidden="true">
-            <div class="home-card home-dm">
-              <div class="home-card-title"><span class="home-av home-av--xs home-av--priya"></span> Priya</div>
-              <div class="home-dm-body">
-                <span class="home-bubble">Got five minutes for the onboarding copy?</span>
-                <span class="home-bubble home-bubble--mine">Sure, send it over.</span>
-              </div>
-            </div>
-          </div>
-          <h3>Direct messages</h3>
-          <p>One-to-one or a small group, for the things that don't need a channel.</p>
-        </li>
-        <li>
-          <div class="home-panel home-home-stage" aria-hidden="true">
-            <div class="home-card home-activity">
-              <div class="home-activity-head"><strong>Activity</strong> <b>2</b></div>
-              <div class="home-activity-row is-unread">
-                <span class="home-av home-av--sm home-av--maya"></span>
-                <div><small><strong>Maya</strong> mentioned you · # engineering</small><p>Can you check the push fix?</p></div>
-              </div>
-              <div class="home-activity-row is-unread">
-                <span class="home-av home-av--sm home-av--jason"></span>
-                <div><small><strong>Jason</strong> replied · Push gating</small><p>Merged. Shipping after lunch.</p></div>
-              </div>
-              <div class="home-activity-row">
-                <span class="home-av home-av--sm home-av--priya"></span>
-                <div><small><strong>Priya</strong> · Direct message</small><p>Thanks, that reads much better.</p></div>
-              </div>
-            </div>
-          </div>
-          <h3>Activity inbox</h3>
-          <p>Mentions, replies and DMs in one list. Read and reply without leaving it.</p>
-        </li>
-        <li>
-          <div class="home-panel home-home-stage" aria-hidden="true">
-            <div class="home-card home-reactions">
-              <div class="home-msg home-msg--small">
-                <span class="home-av home-av--jason"></span>
-                <div><div class="home-msg-name">Jason <time>10:42</time></div><p>v2.4 is out. Release notes are in #releases.</p></div>
-              </div>
-              <div class="home-reactions-row">
-                <span class="home-reaction is-mine">🎉 6</span>
-                <span class="home-reaction">🙌 3</span>
-                <span class="home-reaction">👀 2</span>
-              </div>
-            </div>
-          </div>
-          <h3>Reactions and emoji</h3>
-          <p>The small things your hands already know, in the same places.</p>
-        </li>
-        <li>
-          <div class="home-panel home-home-stage" aria-hidden="true">
-            <div class="home-card home-push">
+          <div class="sk-brain-wiki">
+            <header class="sk-grain">
               <AgentIcon size="lg" />
-              <div>
-                <div class="home-push-head"><strong>Maya in # engineering</strong><time>now</time></div>
-                <p>@Jason can you look at the push fix before lunch?</p>
+              <span><strong>Company brain</strong><small>Wiki · 128 pages · written by your team</small></span>
+            </header>
+            <ul>
+              {brain.map((item) => (
+                <li class={`sk-brain-page sk-team--${item.team}`} data-team={item.team}>
+                  <span><strong>{item.page}</strong><small>{item.fact}</small></span>
+                  <time>{item.updated}</time>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="sk-brain-asks">
+            <p class="sk-brain-label">Anyone asks</p>
+            {brain.map((item) => (
+              <div class={`sk-brain-qa sk-team--${item.team}`} data-team={item.team}>
+                <div class="sk-brain-question">
+                  <small>{item.asker}</small>
+                  <p><b>@Sabha Agent</b> {item.ask}</p>
+                </div>
+                <div class="sk-brain-answer">
+                  <small><AgentIcon size="sm" /> Sabha Agent</small>
+                  <p>{item.answer}</p>
+                  <cite><strong>{item.page}</strong><small>{item.from}</small></cite>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p class="sk-try">Try it: point at something that happened to see the page it wrote.</p>
+      </section>
+
+      {/* People and agents in one thread: the built-in agent answers from the
+          wiki, a bot the team runs does the work, and a person confirms the
+          one change that touches another tool. The page renders the finished
+          thread; the script rewinds it and plays the bot's work once it's on
+          screen. */}
+      <section class="sk-frame sk-wide sk-together" data-together data-state="done">
+        <CrayonFrame color="#F07A55" seed={13} height={640} />
+        <div class="sk-wide-copy">
+          <span class="sk-eyebrow sk-eyebrow--coral">People and agents</span>
+          <h2>Your team and its agents, in the same thread.</h2>
+          <p>Ask the built-in agent what the team already knows. Hand the work to the bots you run. Nothing changes in your tools until a person confirms.</p>
+          <ul class="sk-cast">
+            <li><FaceAvatar color={people.hannah.color} face={people.hannah.face} /><span><strong>People</strong>Ask, decide, and confirm anything that changes.</span></li>
+            <li><FaceAvatar color={people.agent.color} face="agent" /><span><strong>Sabha Agent, built in</strong>Answers from your wiki and reads the tools you connect.</span></li>
+            <li><span class="sk-av sk-av--rose">C</span><span><strong>The bots you bring</strong>OpenClaw, Hermes or your own, each with its own key and channels.</span></li>
+          </ul>
+          <p class="sk-try">Try it: watch claw finish, then press Confirm.</p>
+        </div>
+        <div class="sk-stage sk-stage--coral sk-grain">
+          <div class="sk-thread-card">
+            <p class="sk-thread-head"><strong>Thread</strong> in <b># support</b></p>
+            <div class="sk-thread-log">
+              <div class="sk-msg sk-msg--small">
+                <FaceAvatar color={people.hannah.color} face={people.hannah.face} />
+                <div class="sk-msg-body">
+                  <div class="sk-msg-meta"><strong>Hannah Brooks</strong><time>10:02</time></div>
+                  <p>Customers are getting two refund emails. <b class="sk-mention sk-mention--bot">@Sabha Agent</b> what changed?</p>
+                </div>
+              </div>
+              <div class="sk-msg sk-msg--small">
+                <FaceAvatar color={people.agent.color} face="agent" />
+                <div class="sk-msg-body">
+                  <div class="sk-msg-meta"><strong>Sabha Agent</strong><span class="sk-tag sk-tag--agent">Agent</span><time>10:02</time></div>
+                  <p>Since the 4 Dec deploy, a refund that times out is retried, and each retry sends the email again. It's tracked in OPS-431.</p>
+                  <p class="sk-cites"><span>↗ Incidents › 4 Dec deploy</span><span><ToolLogo tool="Linear" /> OPS-431</span></p>
+                </div>
+              </div>
+              <div class="sk-msg sk-msg--small">
+                <FaceAvatar color={people.ravi.color} face={people.ravi.face} />
+                <div class="sk-msg-body">
+                  <div class="sk-msg-meta"><strong>Ravi Menon</strong><time>10:04</time></div>
+                  <p><b class="sk-mention sk-mention--bot">@claw</b> make a retry skip the email if it already went out.</p>
+                </div>
+              </div>
+              <div class="sk-msg sk-msg--small">
+                <span class="sk-av sk-av--rose">C</span>
+                <div class="sk-msg-body">
+                  <div class="sk-msg-meta"><strong>claw</strong><span class="sk-tag">Bot</span><span class="sk-muted">OpenClaw · 10:05</span></div>
+                  <div class="sk-plan">
+                    <strong>Plan · One refund email per refund</strong>
+                    <ol>
+                      <li>Find where the refund email is sent</li>
+                      <li>Skip the email when a retry has already sent it</li>
+                      <li data-plan-last>Run the refund tests</li>
+                    </ol>
+                  </div>
+                  <div class="sk-pr" data-together-pr><i></i><strong>PR #418 · One refund email per refund</strong><span data-show="working">checks running</span><span data-show="done confirmed dismissed">merged</span></div>
+                </div>
+              </div>
+              <div class="sk-msg sk-msg--small" data-show="done confirmed dismissed">
+                <FaceAvatar color={people.agent.color} face="agent" />
+                <div class="sk-msg-body">
+                  <div class="sk-msg-meta"><strong>Sabha Agent</strong><span class="sk-tag sk-tag--agent">Agent</span><time>10:21</time></div>
+                  <p>#418 is merged. Close OPS-431 in Linear?</p>
+                  <div class="sk-change-actions" data-show="done">
+                    <button type="button" class="sk-chip sk-chip--ink" data-together-action="confirm">Confirm</button>
+                    <button type="button" class="sk-chip sk-chip--quiet" data-together-action="dismiss">Not now</button>
+                  </div>
+                  <div class="sk-change-done" data-show="confirmed">
+                    <span><strong>You confirmed it.</strong> OPS-431 is closed in Linear.</span>
+                    <button type="button" class="sk-chip sk-chip--quiet" data-together-action="reset">Undo</button>
+                  </div>
+                  <div class="sk-change-done" data-show="dismissed">
+                    <span>Left open. Nothing changed in Linear.</span>
+                    <button type="button" class="sk-chip sk-chip--quiet" data-together-action="reset">Undo</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <h3>Desktop and phone</h3>
-          <p>On your laptop or your phone, with push that stays quiet when you're already looking.</p>
-        </li>
-        <li>
-          <div class="home-panel home-home-stage" aria-hidden="true">
-            <div class="home-card home-import">
-              <div class="home-import-head"><code>acme-slack-export.zip</code><b>72%</b></div>
-              <div class="home-import-bar"><i></i></div>
-              <p>38 channels · 41,206 messages · 1,930 files</p>
+        </div>
+      </section>
+
+      <div class="sk-two-up">
+        {/* The wiki keeps up with chat */}
+        <section class="sk-frame sk-card-section">
+          <CrayonFrame color="#D4667B" seed={7} width={548} height={600} />
+          <h2>A wiki that writes<br />itself as you talk.</h2>
+          <p>Decisions made in chat turn into wiki edits the agent drafts. Someone confirms each one, so the company brain stays current without anyone having to keep it.</p>
+          <div class="sk-stage sk-stage--rose sk-grain">
+            <div class="sk-change" data-change data-state="waiting">
+              <div class="sk-change-head"><AgentIcon size="sm" /><span><strong>Sabha Agent</strong> suggests a change to <strong>Time off</strong></span></div>
+              <div class="sk-diff">
+                <del>Carry over up to 3 days into next year.</del>
+                <ins data-change-line>Carry over up to 5 days into next year.</ins>
+                <small>From Meera in #people, today 09:14</small>
+              </div>
+              <div class="sk-change-actions" data-show="waiting">
+                <button type="button" class="sk-chip sk-chip--ink" data-change-action="confirm">Confirm</button>
+                <button type="button" class="sk-chip" data-change-action="edit">Edit</button>
+                <button type="button" class="sk-chip sk-chip--quiet" data-change-action="dismiss">Not now</button>
+              </div>
+              <div class="sk-change-done" data-show="confirmed">
+                <span><strong>You confirmed it.</strong> The agent answers from it now.</span>
+                <button type="button" class="sk-chip" data-change-action="reset">Undo</button>
+              </div>
+              <div class="sk-change-done" data-show="dismissed">
+                <span>Left as it was. Nothing changed.</span>
+                <button type="button" class="sk-chip" data-change-action="reset">Undo</button>
+              </div>
+              <div class="sk-change-followup" data-show="confirmed">
+                <span class="sk-av sk-av--xs sk-av--sage"></span>
+                <span><strong>Leo</strong> How many days can I carry over?</span>
+                <span class="sk-followup-answer"><AgentIcon size="sm" /> <span data-change-answer>Up to 5 days.</span> <em>Time off</em></span>
+              </div>
             </div>
           </div>
-          <h3>Import from Slack</h3>
-          <p>On your own server, bring your export. Channels and history arrive as they were.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
+          <p class="sk-try">Try it: press Confirm, or Edit the new line first.</p>
+        </section>
 
-  {/* Try it first */}
-  <section id="pricing" class="landing-section home-try">
-    <div class="landing-inner">
-      <div class="landing-section-header">
-        <span class="landing-label">TRY IT FIRST</span>
-        <h2 class="home-wide-title">Start on sabha.co. Decide where it lives later.</h2>
-        <p class="landing-section-sub">Sign up, bring your team and use it for real. Nothing to install.</p>
+        {/* Slack history: the importer's review step, before anything is
+            written. Self-hosted only until sabha.co can import. */}
+        <section class="sk-frame sk-card-section">
+          <CrayonFrame color="#D99A10" seed={11} width={548} height={600} />
+          <h2>Bring your Slack<br />history with you.</h2>
+          <p>Upload a Slack export. Channels, people, threads and reactions come across the way your team remembers them, and nobody gets a single notification.</p>
+          <div class="sk-stage sk-stage--marigold sk-grain">
+            <div class="sk-import">
+              <p class="sk-import-head">
+                <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" /><path d="M14 7v10m0 0-4-4m4 4 4-4M8 20h12" /></svg>
+                <span><strong>Import from Slack</strong><code>northwind-slack-export.zip</code></span>
+              </p>
+              <dl>
+                <div><dt>Channels</dt><dd>42</dd></div>
+                <div><dt>People</dt><dd>18</dd></div>
+                <div><dt>Messages</dt><dd>128,406</dd></div>
+                <div><dt>Threads and reactions</dt><dd class="sk-import-kept">Kept</dd></div>
+              </dl>
+              <p class="sk-import-foot"><span>Nothing is written until you start.</span><span class="sk-chip sk-chip--ink">Start import</span></p>
+            </div>
+          </div>
+          <p class="sk-try">On a self-hosted Sabha for now. <a href="/docs/workspace/slack-import/">How import works</a></p>
+        </section>
       </div>
 
-      <div class="home-try-cards">
-        <div class="home-try-start">
+      {/* Connections over MCP */}
+      <section class="sk-frame sk-wide" data-connection>
+        <CrayonFrame color="#3F8F6B" seed={5} height={540} />
+        <div class="sk-wide-copy">
+          <span class="sk-eyebrow sk-eyebrow--forest">Connections over MCP</span>
+          <h2>Let it into your tools.<br />Only where you say.</h2>
+          <p>GitHub, Linear, Jira, Notion and Sentry, each through its own MCP server. Connect one shared account for the agent, or your own, used only when you ask.</p>
+          <ul class="sk-ticks">
+            <li><span class="sk-tick">✓</span> Read</li>
+            <li><span class="sk-tick">✓</span> Search</li>
+            <li><span class="sk-tick sk-tick--wait">◐</span> Changes wait for Confirm</li>
+            <li><span class="sk-tick">✓</span> Open channels only, never private ones or others' DMs</li>
+          </ul>
+          <p class="sk-connection-summary" data-connection-summary>The agent can read 2 of 3 projects. It asks before it opens a PR.</p>
+          <p class="sk-try">Try it: tick or untick a project.</p>
+        </div>
+        <div class="sk-stage sk-stage--forest sk-grain">
+          <fieldset class="sk-permission">
+            <legend><ToolLogo tool="GitHub" class="sk-tool-logo--tile" /><span><strong>GitHub for the agent</strong><small>Shared account · northwind-agent</small></span></legend>
+            <p class="sk-permission-label">Projects it can see</p>
+            <label><input type="checkbox" name="project" value="northwind/web" checked /> northwind/web</label>
+            <label><input type="checkbox" name="project" value="northwind/api" checked /> northwind/api</label>
+            <label><input type="checkbox" name="project" value="northwind/payroll" /> northwind/payroll</label>
+            <hr />
+            <label><input type="radio" name="scope" value="read" checked /> Read and search</label>
+            <label><input type="radio" name="scope" value="write" /> Also open PRs, after Confirm</label>
+          </fieldset>
+        </div>
+      </section>
+
+      {/* At home on day one: the parts of the app a Slack user reaches for
+          without thinking, each with a hand-written note. */}
+      <section class="sk-board">
+        <span class="sk-eyebrow">At home on day one</span>
+        <h2>If you've used Slack,<br />you already know your way around.</h2>
+        <p class="sk-board-sub">Channels on the left, threads on the side, the same habits all day. Nobody needs training, just an invite.</p>
+
+        <div class="sk-home">
+          <figure class="sk-home-piece sk-home-piece--channels">
+            <figcaption class="sk-hand">Channels and DMs,<br />right where you'd look<svg class="sk-hand-arrow" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 4 C 24 6 36 14 40 34" /><path d="M33 28 L 40 35 L 45 27" /></svg></figcaption>
+            <div class="sk-home-sidebar" aria-hidden="true">
+              <div class="sk-home-sidebar-head"><strong>Demo Company <AppIcon name="caret" /></strong><span>11 members · 1 here now</span></div>
+              <span class="sk-home-side-link"><AppIcon name="search" /> Search <kbd>⌘K</kbd></span>
+              <span class="sk-home-side-link"><AppIcon name="threads" /> Threads</span>
+              <span class="sk-home-side-label"><AppIcon name="caret" /> Channels</span>
+              <span class="sk-home-side-link sk-home-side-link--current"><i>#</i> Support</span>
+              <span class="sk-home-side-link"><i>#</i> General</span>
+              <span class="sk-home-side-link"><i>#</i> Ops</span>
+              <span class="sk-home-side-label"><AppIcon name="caret" /> Direct messages</span>
+              <span class="sk-home-side-link sk-home-side-link--unread"><FaceAvatar color={people.ravi.color} face={people.ravi.face} /> Ravi Menon <em>2</em></span>
+              <span class="sk-home-side-link"><FaceAvatar color={people.hannah.color} face={people.hannah.face} /> Hannah Brooks</span>
+            </div>
+          </figure>
+
+          <figure class="sk-home-piece sk-home-piece--message">
+            <figcaption class="sk-hand"><svg class="sk-hand-arrow" viewBox="0 0 46 44" aria-hidden="true"><path d="M42 10 C 26 8 14 18 10 38" /><path d="M5 31 L 10 39 L 16 32" /></svg>Threads, reactions, @mentions.<br />Your hands already know.</figcaption>
+            <div class="sk-home-card sk-home-message" aria-hidden="true">
+              <FaceAvatar color={people.hannah.color} face={people.hannah.face} />
+              <div>
+                <p class="sk-home-meta"><strong>Hannah Brooks</strong> <time>10:53</time></p>
+                <p>Friday's release is out. Thank you all, <b>@Ravi</b> especially.</p>
+                <p class="sk-home-reactions"><span class="sk-home-reaction sk-home-reaction--mine">🎉 <b>6</b></span><span class="sk-home-reaction">🙌 <b>3</b></span><span class="sk-home-reaction">🚀 <b>2</b></span><span class="sk-home-reaction">+</span></p>
+                <p class="sk-home-replies"><span><FaceAvatar color={people.ravi.color} face={people.ravi.face} /><FaceAvatar color={people.jordan.color} face={people.jordan.face} /></span><b>3 replies</b> <small>Last reply just now</small></p>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="sk-home-piece sk-home-piece--jump">
+            <div class="sk-home-card sk-home-jump" aria-hidden="true">
+              <p class="sk-home-jump-input"><AppIcon name="search" /> <span class="sk-home-query">rav<i></i></span> <kbd>⌘K</kbd></p>
+              <ul>
+                <li class="sk-home-jump-current"><FaceAvatar color={people.ravi.color} face={people.ravi.face} /> <strong>Ravi Menon</strong> <small>Direct message</small></li>
+                <li><i>#</i> ravi-onboarding <small>Channel</small></li>
+                <li><AppIcon name="mentions" /> Messages from Ravi <small>Search</small></li>
+              </ul>
+            </div>
+            <figcaption class="sk-hand"><svg class="sk-hand-arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M34 38 C 18 36 10 26 12 6" /><path d="M6 13 L 12 5 L 18 12" /></svg>⌘K jumps to anyone, anywhere</figcaption>
+          </figure>
+
+          <figure class="sk-home-piece sk-home-piece--activity">
+            <figcaption class="sk-hand">What needs you<br />waits in Activity<svg class="sk-hand-arrow" viewBox="0 0 50 34" aria-hidden="true"><path d="M40 4 C 36 16 26 24 12 28" /><path d="M18 21 L 11 28 L 19 33" /></svg></figcaption>
+            <div class="sk-home-card sk-home-activity" aria-hidden="true">
+              <p class="sk-home-activity-head"><strong>Activity</strong> <em>2</em></p>
+              <p class="sk-home-activity-item sk-home-activity-item--unread"><FaceAvatar color={people.ravi.color} face={people.ravi.face} /><span><small><b>Ravi</b> mentioned you in # ops</small>Can you check the logs?</span></p>
+              <p class="sk-home-activity-item"><FaceAvatar color={people.jordan.color} face={people.jordan.face} /><span><small><b>Jordan</b> replied in a thread</small>Done, closing the ticket.</span></p>
+            </div>
+          </figure>
+
+          <figure class="sk-home-piece sk-home-piece--phone">
+            <figcaption class="sk-hand">and on your phone<svg class="sk-hand-arrow" viewBox="0 0 34 30" aria-hidden="true"><path d="M2 22 C 12 24 22 18 30 6" /><path d="M22 8 L 31 5 L 31 14" /></svg></figcaption>
+            <div class="sk-home-phone" aria-hidden="true">
+              <div class="sk-home-phone-screen">
+                <p class="sk-home-phone-status"><b>9:41</b><i></i></p>
+                <div class="sk-home-push">
+                  <span class="sk-home-push-icon">S</span>
+                  <span><small>Ravi Menon · # ops <time>now</time></small>Can you check the logs?</span>
+                </div>
+                <p class="sk-home-phone-title"><span class="sk-home-phone-mark">D</span> Channels</p>
+                <ul>
+                  <li class="sk-home-phone-unread"><i>#</i> support <em></em></li>
+                  <li><i>#</i> general</li>
+                  <li class="sk-home-phone-unread"><i>#</i> ops <em></em></li>
+                  <li><i>#</i> product</li>
+                  <li><i>#</i> sales</li>
+                </ul>
+                <nav class="sk-home-tabs">
+                  <span class="sk-home-tab sk-home-tab--current"><AppIcon name="home" />Home</span>
+                  <span class="sk-home-tab"><AppIcon name="messages" />DMs</span>
+                  <span class="sk-home-tab"><AppIcon name="mentions" /><em>2</em>Activity</span>
+                  <span class="sk-home-tab"><AppIcon name="wiki" />Wiki</span>
+                </nav>
+              </div>
+            </div>
+          </figure>
+        </div>
+
+        <ul class="sk-move-in">
+          <li class="sk-move-in-title">Moving in?</li>
+          <li><b>↓</b> <a href="/docs/workspace/slack-import/">Bring your Slack history</a></li>
+          <li><b>∞</b> No history limit</li>
+          <li><b>0</b> No per-seat bill</li>
+          <li><b>⇄</b> <a href="/docs/apps/slack/">Slack apps move over with small changes</a></li>
+        </ul>
+      </section>
+
+      {/* Yours to keep: try it on Sabha's servers, then give the workspace a
+          server of its own, run by Sabha or by the team. The workspace is a
+          SQLite file and its uploads, so moving it is copying it. */}
+      <section class="sk-frame sk-keep" id="pricing">
+        <CrayonFrame color="#2B2F6B" seed={17} height={860} />
+        <div class="sk-keep-head">
           <div>
-            <span class="home-try-step">1 · Try it</span>
-            <h3>Try it with your team on sabha.co.</h3>
-            <p>Channels, threads, the company brain and the agent, ready in a minute. Invite the people you work with and run a real week on it.</p>
+            <span class="sk-eyebrow sk-eyebrow--dusk">Open source · MIT</span>
+            <h2>Try it on ours.<br />Keep it on yours.</h2>
+            <p>Start with your team on our servers. When you're ready, move to a server of your own, run by us or by you. Channels, messages, files and the wiki all come with you.</p>
           </div>
-          <div class="home-try-start-action">
-            <a href={SIGN_UP_PATH} class="landing-btn-primary">
-              Create a workspace
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+          <a class="sk-btn sk-btn--outline" href={GITHUB_URL} target="_blank" rel="noopener">Star on GitHub</a>
+        </div>
+
+        <div class="sk-stage sk-stage--dusk sk-grain sk-keep-stage">
+          <a class="sk-keep-place sk-keep-place--start" href={SIGN_UP_PATH}>
+            <small>① Start here</small>
+            <strong>Try it with your team</strong>
+            <span>Sign up, invite your team and use it for a real week, on our servers. Nothing to install.</span>
+          </a>
+          <div class="sk-keep-fork" aria-hidden="true">
+            <span class="sk-keep-note">Like it? Give it a<br />server of its own.</span>
+            <div class="sk-keep-arrows">
+              <svg viewBox="0 0 190 180"><path d="M4 90 C 60 90 80 90 100 90" /><path d="M100 90 C 132 90 138 20 182 18" /><path d="M100 90 C 132 90 138 160 182 162" /><path class="sk-keep-head-arrow" d="M174 12 L 184 18 L 175 25" /><path class="sk-keep-head-arrow" d="M175 155 L 184 162 L 174 168" /></svg>
+              <span class="sk-keep-file"><svg viewBox="0 0 14 16"><path d="M2 1.5h6.5L12.5 5.5V14a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5Z" /><path d="M8.5 1.5V5.5h4" /></svg>acme.sqlite3</span>
+            </div>
+            <span class="sk-keep-note">The whole workspace is one<br />SQLite file, plus its uploads.</span>
+          </div>
+          <div class="sk-keep-own">
+            <a class="sk-keep-place" href={CLOUD_DEPLOY_URL}>
+              <small>② Sabha Cloud Deploy</small>
+              <strong>We run it</strong>
+              <span>Your own server and address, like chat.acme.com. We handle backups and updates.</span>
             </a>
-            <small>The agent comes with a starter model key.</small>
+            <a class="sk-keep-place" href="/docs/self-hosting/">
+              <small>③ Self-host</small>
+              <strong>You run it</strong>
+              <span>On your own box. Open source, MIT.</span>
+            </a>
           </div>
         </div>
 
-        <div class="home-try-choose">
-          <span class="home-try-step">2 · Then choose where it lives</span>
-          <h3>Happy with it? Keep it, or take it with you.</h3>
-          <dl class="home-try-options">
-            <div>
-              <dt>Stay on sabha.co</dt>
-              <dd>Nothing to run. We keep it up to date.</dd>
-              <dd class="home-try-action">Do nothing</dd>
-            </div>
-            <div>
-              <dt>Sabha Cloud Deploy</dt>
-              <dd>Your own domain and branding, like chat.acme.com. We run the server.</dd>
-              <dd class="home-try-action"><a href={CLOUD_DEPLOY_URL} target="_blank" rel="noopener">Move it →</a></dd>
-            </div>
-            <div>
-              <dt>Self-host it</dt>
-              <dd>Export the workspace and run it on your own box. Open source, MIT.</dd>
-              <dd class="home-try-action"><a href="/docs/self-hosting">Export it →</a></dd>
-            </div>
-          </dl>
+        <div class="sk-keep-facts">
+          <div>
+            <h3>Your model, your key</h3>
+            <p>You pay the provider directly. An answer usually costs a few cents.</p>
+            <ul class="sk-keep-providers">
+              <li>Anthropic</li><li>OpenAI</li><li>Google</li><li>OpenRouter</li><li>Any OpenAI-compatible server</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Your wiki, as markdown</h3>
+            <p>Download the company brain as an Open Knowledge Format bundle.</p>
+            <pre class="sk-keep-code sk-keep-code--light"><b>company-brain/</b>
+  customers/acme.md
+  people/time-off.md
+  support/refunds.md</pre>
+          </div>
+          <div>
+            <h3>Read every line</h3>
+            <p>Sabha is on <a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a> under MIT. A self-hosted install starts here:</p>
+            <pre class="sk-keep-code"><i>$</i> git clone github.com/sabha-co/sabha
+<i>$</i> cd sabha
+<i>$</i> kamal setup</pre>
+          </div>
         </div>
-      </div>
-
-      <p class="home-try-file">
-        <span class="home-file">
-          <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 2a1 1 0 0 1 1-1h6l5 5v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2Z" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M8 1v5h5" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
-          <code>acme.sqlite3</code>
-        </span>
-        Your whole workspace is one database file and its uploads. That's the move.
-      </p>
+      </section>
     </div>
-  </section>
 
-  {/* Final Cta */}
-  <section class="landing-section landing-final-cta">
-    <div class="landing-inner">
-      <h2 class="home-wide-title">Give your team its afternoons back.</h2>
-      <p class="landing-final-cta-sub">Create a workspace in a minute, invite the people you work with, and ask the agent your first question.</p>
-      <div class="landing-cta-row">
-        <a href={SIGN_UP_PATH} class="landing-btn-primary">
-          Create a workspace
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-        </a>
-        <a href="/docs/workspace/slack-import/" class="landing-btn-secondary">See how import works</a>
+    {/* Closing: the page began in the morning and ends in the afternoon, the
+        sun low over the same rooftops and Activity empty. */}
+    <section class="sk-sky-band sk-grain sk-closing">
+      <span class="sk-sun" aria-hidden="true"></span>
+      <MorningSky name="closing" horizon />
+      <div class="sk-caught-up" aria-hidden="true">
+        <span class="sk-caught-up-check">✓</span>
+        <span><small><AppIcon name="mentions" /> Activity · 4:30 pm</small><strong>All caught up</strong>Nothing new.</span>
       </div>
-    </div>
-  </section>
+      <h2>Give your team<br /><em>its afternoons back.</em></h2>
+      <p class="sk-hero-sub">Try it with your team and run a real week. Then move it to a server of your own, run by us or by you.</p>
+      <div class="sk-cta-row">
+        <a class="sk-btn sk-btn--primary" href={SIGN_UP_PATH}>Create a workspace</a>
+        <a class="sk-btn sk-btn--glass" href="/docs/workspace/slack-import/">See how import works</a>
+      </div>
+    </section>
+  </div>
+
 </Marketing>
+
+<script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The change card in "Fix it once"
+  const change = document.querySelector<HTMLElement>("[data-change]");
+  if (change) {
+    const line = change.querySelector<HTMLElement>("[data-change-line]")!;
+    const answer = change.querySelector<HTMLElement>("[data-change-answer]")!;
+    const original = line.textContent ?? "";
+
+    change.addEventListener("click", (event) => {
+      const action = (event.target as HTMLElement).closest<HTMLElement>("[data-change-action]")?.dataset.changeAction;
+      if (!action) return;
+
+      if (action === "edit") {
+        const editing = line.isContentEditable;
+        line.contentEditable = editing ? "false" : "plaintext-only";
+        (event.target as HTMLElement).textContent = editing ? "Edit" : "Done";
+        if (!editing) line.focus();
+        return;
+      }
+      line.contentEditable = "false";
+      change.querySelector<HTMLElement>('[data-change-action="edit"]')!.textContent = "Edit";
+
+      if (action === "confirm") {
+        const days = line.textContent?.match(/\d+/)?.[0];
+        answer.textContent = days ? `Up to ${days} days.` : (line.textContent ?? "");
+        change.dataset.state = "confirmed";
+      } else if (action === "dismiss") {
+        change.dataset.state = "dismissed";
+      } else if (action === "reset") {
+        line.textContent = original;
+        change.dataset.state = "waiting";
+      }
+    });
+  }
+
+  // The thread in "People and agents": rewound to claw still working, it
+  // finishes once it has been on screen a moment, then waits for Confirm.
+  const together = document.querySelector<HTMLElement>("[data-together]");
+  if (together) {
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      together.dataset.state = "working";
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setTimeout(() => { together.dataset.state = "done"; }, 2400);
+      }, { threshold: 0.5 });
+      // The card, not the section: on a phone the section is taller than
+      // the screen and would never be half in view.
+      observer.observe(together.querySelector(".sk-thread-card") ?? together);
+    }
+    together.addEventListener("click", (event) => {
+      const action = (event.target as HTMLElement).closest<HTMLElement>("[data-together-action]")?.dataset.togetherAction;
+      if (action === "confirm") together.dataset.state = "confirmed";
+      else if (action === "dismiss") together.dataset.state = "dismissed";
+      else if (action === "reset") together.dataset.state = "done";
+    });
+  }
+
+  // The connection card in "Only where you say"
+  const connection = document.querySelector<HTMLElement>("[data-connection]");
+  if (connection) {
+    const summary = connection.querySelector<HTMLElement>("[data-connection-summary]")!;
+    const update = () => {
+      const projects = connection.querySelectorAll<HTMLInputElement>('input[name="project"]');
+      const ticked = [...projects].filter((box) => box.checked).length;
+      const writes = connection.querySelector<HTMLInputElement>('input[name="scope"][value="write"]')!.checked;
+      const reach = ticked === 0 ? "The agent can't see any project." : `The agent can read ${ticked} of ${projects.length} projects.`;
+      const action = ticked === 0 ? "" : writes ? " It can open a PR once someone confirms." : " It never changes anything there.";
+      summary.textContent = reach + action;
+    };
+    connection.addEventListener("change", update);
+    update();
+  }
+</script>
