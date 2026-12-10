@@ -1,6 +1,6 @@
 ---
 title: Connections
-description: Let the agent reach GitHub, Linear, Notion and other tools through their own MCP servers, with the team's account or a member's own.
+description: Let the agent reach GitHub, Linear, Notion, Google Workspace and other tools through their own MCP servers, with the team's account or a member's own.
 sidebar:
   order: 3
 ---
@@ -11,7 +11,7 @@ The Sabha team curates the list. You can't add a tool by URL.
 
 | Group | Tools |
 |---|---|
-| **Work tools** | GitHub, Linear, Notion, Atlassian (Jira and Confluence), Basecamp, Sentry and PostHog |
+| **Work tools** | GitHub, Linear, Notion, Google Workspace, Atlassian (Jira and Confluence), Basecamp, Sentry and PostHog |
 | **Web search** | Exa and Firecrawl |
 
 ## The team's account
@@ -21,6 +21,20 @@ An administrator connects a tool in **Settings → Agent → Connections**: clic
 Everyone who mentions the agent can reach whatever that account can see, and the answer lands in a channel. So connect an account made for the agent, one that sees only what the whole team should share.
 
 Click a connected tool to see its tools, and switch off any you don't want the agent to use. **Disconnect** turns the tool off for everyone, members' own accounts included, until it's connected again.
+
+## Google Workspace
+
+Google Workspace covers Drive, Docs, Sheets, Slides, Calendar and the company directory, with one sign-in. Gmail and Google Chat aren't included.
+
+Google doesn't let Sabha register itself, so an administrator makes a client in Google Cloud first. Click **Connect** next to Google Workspace and follow the three steps on the page:
+
+1. Open Google Cloud's quick setup, signed in as the agent's Google account. It makes the project and the client.
+2. Add the two redirect addresses the page shows to that client.
+3. Paste the client's ID and secret, and click **Save**.
+
+Then click **Sign in** and sign in with the agent's Google account. Members who add their own account use the same client.
+
+**Change client** on the connection's page replaces it. A new secret for the same client keeps everyone signed in; a different client signs everyone out until they sign in again.
 
 ## Your own account
 
