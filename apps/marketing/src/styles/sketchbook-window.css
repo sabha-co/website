@@ -656,7 +656,8 @@
   border-radius: 12px;
 }
 
-.sk-app-composer:focus-within {
+.sk-app-composer:focus-within,
+.sk-app-composer[data-typing] {
   border-color: var(--app-accent);
   box-shadow: 0 0 0 3px var(--app-accent-bg);
 }
@@ -697,9 +698,65 @@
   font-weight: 600;
 }
 
-.sk-app-composer:focus-within .sk-app-send {
+.sk-app-composer:focus-within .sk-app-send,
+.sk-app-composer[data-typing] .sk-app-send {
   background: var(--app-accent);
   color: #fff;
+}
+
+/* The tour's cursor: Jordan, clicking through the window by itself. Its
+   move matches MOVE in HeroWindow.astro. */
+
+.sk-tour-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 650ms cubic-bezier(0.45, 0, 0.2, 1), opacity 200ms ease;
+}
+
+.sk-tour-cursor[data-on] {
+  opacity: 1;
+}
+
+.sk-tour-cursor svg {
+  display: block;
+  fill: var(--sk-ink, #141414);
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(16 14 50 / 0.3));
+  transform-origin: 1px 1px;
+  transition: transform 120ms ease;
+}
+
+.sk-tour-cursor[data-press] svg {
+  transform: scale(0.8);
+}
+
+.sk-tour-cursor span {
+  position: absolute;
+  top: 18px;
+  left: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #141414;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(16 14 50 / 0.2);
+}
+
+.sk-window-wrap .sk-app {
+  transition: opacity 300ms ease;
+}
+
+.sk-window-wrap[data-resetting] .sk-app {
+  opacity: 0.35;
 }
 
 /* Thread panel */

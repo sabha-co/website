@@ -58,6 +58,14 @@ export const pages: Record<string, Page> = {
     body: ["No per-seat bill. Plans stay flat per workspace.", "Decided in #product on 14 Nov."],
     by: "Maya edited this · 14 Nov",
   },
+  sso: {
+    title: "SSO rollout",
+    body: [
+      "SAML single sign-on for Okta, Google and Microsoft. In beta since 2 December; everyone gets it on 15 January.",
+      "Any customer can join the beta now. Ask Hannah in #product and she turns it on the same day.",
+    ],
+    by: "Hannah edited this · 9 Dec",
+  },
   parental: {
     title: "Parental leave",
     body: [
@@ -159,6 +167,15 @@ export const channels: { id: string; name: string; topic: string; items: Item[] 
       { by: "ravi", time: "11:53", text: "Probably. Looking now, I'll post in Ops." },
       { by: "jordan", time: "13:54", mention: true, text: "how often does each of us take an Everyone on Support day, and how do I pick mine?", thread: "pick" },
       { by: "jordan", time: "13:57", mention: true, text: "Ravi confirmed our status page is status.democompany.example and customers can subscribe to it. Can you add that to the handbook's support page?", thread: "status" },
+    ],
+  },
+  {
+    id: "sales",
+    name: "Sales",
+    topic: "Deals, customers and renewals",
+    items: [
+      { day: "27 November 2026" },
+      { by: "ama", time: "13:40", text: "Acme's security review passed. Their last question is SSO." },
     ],
   },
   {

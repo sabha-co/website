@@ -7,7 +7,7 @@
 import AppIcon from "./AppIcon.astro";
 import FaceAvatar from "./FaceAvatar.astro";
 import WindowMessage from "./WindowMessage.astro";
-import { AGENT_COLOR, channels, directs, pages, parentOf, people, repliersOf, threads } from "./hero-window-data";
+import { channels, directs, pages, parentOf, people, repliersOf, threads } from "./hero-window-data";
 import "@sabha/theme/fonts.css";
 import "../styles/sketchbook-window.css";
 
@@ -23,6 +23,10 @@ const privateQuestions = [
   "Who do I tell if a teammate makes me uncomfortable?",
   "Can I expense a chair for home?",
 ];
+
+// The tour's scenes, in the order it plays them; the script under the
+// window follows the same order.
+const tourScenes = ["Confirm a page", "Across teams", "Ask privately"];
 
 const threadInfo = (id: string) => ({ id, count: threads[id].replies.length, last: threads[id].last, repliers: repliersOf(id) });
 const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[key]);
@@ -222,11 +226,39 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     </aside>
   </div>
 
+  <div class="sk-tour-cursor" data-tour-cursor aria-hidden="true">
+    <svg viewBox="0 0 16 20" width="16" height="20"><path d="M1 1v15.5l4.2-4 2.9 6.6 2.6-1.1-2.9-6.5H14z" /></svg>
+    <span style={`background: ${people.jordan.color}`}>Jordan</span>
+  </div>
+
   <template data-avatars>
-    <FaceAvatar color={people.jordan.color} face="grill" class="sk-app-avatar" data-avatar="jordan" />
-    <FaceAvatar color={AGENT_COLOR} face="agent" class="sk-app-avatar" data-avatar="agent" />
+    {Object.entries(people).map(([key, person]) => (
+      <FaceAvatar color={person.color} face={person.face} class="sk-app-avatar" data-avatar={key} data-name={person.name} />
+    ))}
     <AppIcon name="crown" class="sk-app-crown" />
   </template>
+</div>
+
+<div class="sk-tour" data-tour data-state="playing" hidden>
+  <button type="button" class="sk-tour-button" data-tour-toggle aria-label="Pause the tour">
+    <svg class="sk-tour-pause" viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" /></svg>
+    <svg class="sk-tour-play" viewBox="0 0 12 12" width="12" height="12"><path d="M3 1.2v9.6L10.4 6z" /></svg>
+  </button>
+  <button type="button" class="sk-tour-button" data-tour-restart aria-label="Play the tour from the start">
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.2 6a3.8 3.8 0 1 0 1.1-2.7" /><path d="M2.6 1.2v2.4H5" /></svg>
+  </button>
+  <span class="sk-tour-chapters">
+    {tourScenes.map((scene, index) => (
+      <button type="button" class="sk-tour-chapter" data-tour-chapter={index}>
+        <span>{scene}</span>
+        <i class="sk-tour-track"><b data-tour-fill></b></i>
+      </button>
+    ))}
+  </span>
+  <span class="sk-tour-again">Watch again:</span>
+  {tourScenes.map((scene, index) => (
+    <button type="button" class="sk-tour-replay" data-tour-chapter={index}>{scene}</button>
+  ))}
 </div>
 
 <div class="sk-keybar" data-keybar data-mode="channel">
@@ -295,6 +327,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
 
     // What the demo agent knows, and the pages it answers from.
     const knowledge = [
+      { match: /\bsso\b|single sign/i, answer: () => ({ text: "It's in beta now, and it ships to everyone on 15 January. Acme can join the beta today; Hannah in Product turns it on.", sources: ["sso"] }) },
       { match: /parental|maternity|paternity|baby|adopt/i, answer: () => ({ text: "Sixteen weeks at full pay, and you can split it across the first year. Tell your lead first, then Maya, at least eight weeks before.", sources: ["parental"] }) },
       { match: /sick|not coping|unwell|mental|burn/i, answer: () => ({ text: "Yes. Sick days cover your mental health too. Under three days needs no note, and you don't have to say why.", sources: ["sick"] }) },
       { match: /raise|salary|pay review|\bpay\b/i, answer: () => ({ text: "You don't have to wait for April. Ask your lead any time; they take it to Maya and you hear back within two weeks.", sources: ["pay"] }) },
@@ -311,13 +344,16 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       return knowledge.find(({ match }) => match.test(text))?.answer() ?? { text: NOT_FOUND, sources: [] as string[] };
     }
 
-    function buildMessage(by: "jordan" | "agent", text: string, sources: string[] = []) {
+    // By Jordan (the visitor), the agent, or a teammate the tour posts as.
+    function buildMessage(by: string, text: string, sources: string[] = []) {
       const message = element("div", "sk-app-msg sk-app-msg--new");
-      message.appendChild(clone(`[data-avatar="${by}"]`));
+      const avatar = clone(`[data-avatar="${by}"]`) as HTMLElement;
+      message.appendChild(avatar);
       const body = element("div", "sk-app-msg-body");
       const meta = element("div", "sk-app-msg-meta");
-      meta.appendChild(element("strong", undefined, by === "agent" ? "Sabha Agent" : "Jordan Lee"));
-      meta.appendChild(by === "agent" ? element("span", "sk-app-tag", "Agent") : clone(".sk-app-crown"));
+      meta.appendChild(element("strong", undefined, avatar.dataset.name));
+      if (by === "agent") meta.appendChild(element("span", "sk-app-tag", "Agent"));
+      else if (by === "jordan") meta.appendChild(clone(".sk-app-crown"));
       meta.appendChild(element("time", undefined, now()));
       body.appendChild(meta);
 
@@ -418,7 +454,7 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       app!.dataset.section = section;
       app!.querySelectorAll<HTMLElement>(".sk-app-rail [data-go]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.go === section)));
       if (section === "dms") {
-        app!.querySelector("[data-dm-dot]")?.remove();
+        app!.querySelector<HTMLElement>("[data-dm-dot]")!.hidden = true;
         openPane(lastDirect);
       } else if (section === "home") {
         openPane(lastChannel);
@@ -466,11 +502,11 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     // Asked in a channel, the agent answers in a thread under the question. In
     // its own DM it answers everything, mention or not; in a DM with a person
     // it stays out.
-    async function askInChannel(text: string) {
+    async function askInChannel(text: string, by = "jordan") {
       showList(false);
       const pane = paneOf(app!.dataset.channel!);
       const log = pane.querySelector<HTMLElement>("[data-log]")!;
-      const message = buildMessage("jordan", text);
+      const message = buildMessage(by, text);
       log.appendChild(message);
       scrollDown(log);
       if (pane.dataset.direct === "person") return;
@@ -559,12 +595,16 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       }
     });
 
-    app.querySelector("[data-composer]")!.addEventListener("submit", (event) => {
+    // The latest question sent from the channel composer, so the tour can
+    // wait for its answer.
+    let pending: Promise<void> = Promise.resolve();
+    const composer = app.querySelector<HTMLFormElement>("[data-composer]")!;
+    composer.addEventListener("submit", (event) => {
       event.preventDefault();
       const text = channelInput.value.trim();
       if (!text) return;
       channelInput.value = "";
-      askInChannel(text);
+      pending = askInChannel(text);
     });
 
     const threadInput = app.querySelector<HTMLInputElement>("[data-thread-input]")!;
@@ -600,5 +640,275 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     // Only what shows needs scrolling now; the rest scroll as they open.
     if (app.dataset.panel === "open") scrollDown(views);
     scrollDown(paneOf(lastChannel).querySelector<HTMLElement>("[data-log]")!);
+
+    // The tour: Jordan's cursor plays the window by itself, clicking the same
+    // buttons a visitor would, through three scenes in a loop. The bar under
+    // the window names the scenes and jumps to one. The first real click or
+    // key press in the window or the questions bar stops the tour and leaves
+    // the window to the visitor. It plays only while the window is mostly in
+    // view, and not on a phone or with reduced motion.
+    const wrap = app.parentElement!;
+    const cursor = wrap.querySelector<HTMLElement>("[data-tour-cursor]")!;
+    const tourBar = document.querySelector<HTMLElement>("[data-tour]")!;
+    const toggle = tourBar.querySelector<HTMLButtonElement>("[data-tour-toggle]")!;
+    const chapters = [...tourBar.querySelectorAll<HTMLElement>(".sk-tour-chapter")];
+    const fills = chapters.map((chapter) => chapter.querySelector<HTMLElement>("[data-tour-fill]")!);
+    const sendButton = composer.querySelector<HTMLButtonElement>(".sk-app-send")!;
+
+    // Kept in step with the cursor's transition in sketchbook-window.css.
+    const MOVE = 650;
+    const PRESS = 180;
+    const CHAR = 40;
+    const REPLY = 1200;
+
+    type Step =
+      | { kind: "wait"; ms: number }
+      | { kind: "click"; target: () => Element | null | undefined }
+      | { kind: "type"; text: string }
+      | { kind: "send" }
+      | { kind: "post"; by: string; text: string };
+
+    const hold = (ms: number): Step => ({ kind: "wait", ms });
+    const click = (target: () => Element | null | undefined): Step => ({ kind: "click", target });
+    const ask = (text: string): Step[] => [{ kind: "type", text }, { kind: "send" }];
+    const latestSource = () => [...views.querySelectorAll('[data-view]:not([hidden]) .sk-app-source')].pop();
+    const STATUS = "@Sabha Agent how do customers get status updates?";
+
+    // In the order of tourScenes above.
+    const scenes: Step[][] = [
+      // Confirm a page: Support asks before the page is confirmed, confirms
+      // it, asks again and opens the source.
+      [
+        hold(600),
+        ...ask(STATUS),
+        hold(2800),
+        click(() => paneOf("support").querySelector('[data-open-thread="status"]')),
+        hold(1200),
+        click(() => views.querySelector('[data-view="thread:status"] [data-proposal-action="confirm"]')),
+        hold(1400),
+        ...ask(STATUS),
+        hold(2200),
+        click(latestSource),
+        hold(2400),
+      ],
+      // Across teams: Sales asks about a Product feature, and Product's own
+      // page answers.
+      [
+        click(() => app.querySelector('[data-channel-button="sales"]')),
+        hold(700),
+        { kind: "post", by: "ama", text: "@Sabha Agent is SSO ready yet? Acme signs on Friday if it is." },
+        hold(2200),
+        click(latestSource),
+        hold(2600),
+      ],
+      // Ask privately: what Jordan wouldn't ask in front of the team, in the
+      // agent's DM.
+      [
+        click(() => app.querySelector('.sk-app-rail [data-go="dms"]')),
+        hold(600),
+        ...ask("Can I ask for a raise before April?"),
+        hold(3200),
+      ],
+    ];
+
+    const lengthOf = (step: Step) =>
+      step.kind === "wait" ? step.ms : step.kind === "post" ? REPLY : MOVE + PRESS + (step.kind === "type" ? step.text.length * CHAR : step.kind === "send" ? REPLY : 0);
+    const totals = scenes.map((steps) => steps.reduce((sum, step) => sum + lengthOf(step), 0));
+    // Each scene's line in the bar is as long as the scene.
+    chapters.forEach((chapter, index) => (chapter.style.flexGrow = String(totals[index])));
+
+    const STOP = Symbol("stop");
+    let run = 0;
+    let scene = 0;
+    let elapsed = 0;
+    let userPaused = false;
+    let offscreen = true;
+    let typed = false;
+
+    // Waits that hold still while paused or out of view, and throw once the
+    // tour that started them has been stopped or restarted.
+    function wait(ms: number) {
+      const token = run;
+      return new Promise<void>((resolve, reject) => {
+        let left = ms;
+        let last = performance.now();
+        const tick = (time: number) => {
+          if (token !== run) return reject(STOP);
+          if (!userPaused && !offscreen) {
+            const step = Math.min(time - last, left, 100);
+            left -= step;
+            elapsed += step;
+            showProgress();
+          }
+          last = time;
+          if (left <= 0) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function showProgress() {
+      fills.forEach((fill, index) => {
+        const done = index < scene ? 1 : index > scene ? 0 : Math.min(elapsed / totals[index], 1);
+        fill.style.transform = `scaleX(${done})`;
+      });
+    }
+
+    // Scrolls the target into its own list, never the page.
+    function reveal(target: Element) {
+      const scroller = target.closest<HTMLElement>("[data-views], [data-log]");
+      if (!scroller) return;
+      const box = target.getBoundingClientRect();
+      const view = scroller.getBoundingClientRect();
+      if (box.top < view.top) scroller.scrollTop -= view.top - box.top + 16;
+      else if (box.bottom > view.bottom) scroller.scrollTop += box.bottom - view.bottom + 16;
+    }
+
+    function pointAt(target: Element) {
+      reveal(target);
+      const box = target.getBoundingClientRect();
+      const frame = wrap.getBoundingClientRect();
+      const x = box.left - frame.left + Math.min(box.width / 2, 40);
+      const y = box.top - frame.top + box.height / 2;
+      cursor.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    async function press(target: Element) {
+      pointAt(target);
+      await wait(MOVE);
+      cursor.dataset.press = "";
+      await wait(PRESS);
+      delete cursor.dataset.press;
+    }
+
+    async function play(step: Step) {
+      if (step.kind === "wait") return wait(step.ms);
+      if (step.kind === "click") {
+        const target = step.target();
+        if (!target) return;
+        await press(target);
+        (target as HTMLElement).click();
+      } else if (step.kind === "type") {
+        await press(channelInput);
+        composer.dataset.typing = "";
+        typed = true;
+        for (const char of step.text) {
+          channelInput.value += char;
+          channelInput.scrollLeft = channelInput.scrollWidth;
+          await wait(CHAR);
+        }
+      } else if (step.kind === "post") {
+        pending = askInChannel(step.text, step.by);
+        await Promise.all([pending, wait(REPLY)]);
+      } else {
+        await press(sendButton);
+        delete composer.dataset.typing;
+        typed = false;
+        sendButton.click();
+        await Promise.all([pending, wait(REPLY)]);
+      }
+    }
+
+    // Puts the window back as the page loads it.
+    function resetWindow() {
+      app!.querySelectorAll(".sk-app-msg--new, .sk-app-tip, .sk-app-typing, [data-view^='thread:asked-']").forEach((node) => node.remove());
+      proposal.dataset.state = "waiting";
+      proposalBody.contentEditable = "false";
+      proposal.querySelector('[data-proposal-action="edit"]')!.textContent = "Edit";
+      draftBadge.hidden = false;
+      channelInput.value = "";
+      threadInput.value = "";
+      delete composer.dataset.typing;
+      typed = false;
+      wikiPage = "support";
+      lastChannel = "support";
+      lastDirect = "dm-agent";
+      app!.querySelector<HTMLElement>("[data-dm-dot]")!.hidden = false;
+      panelWanted = true;
+      showSection("home");
+    }
+
+    function setPaused(paused: boolean) {
+      userPaused = paused;
+      tourBar.dataset.state = paused ? "paused" : "playing";
+      toggle.setAttribute("aria-label", paused ? "Play the tour" : "Pause the tour");
+    }
+
+    async function tour(from: number) {
+      const token = ++run;
+      setPaused(false);
+      cursor.dataset.on = "";
+      try {
+        for (let start = from; ; start = 0) {
+          for (scene = start; scene < scenes.length; scene++) {
+            elapsed = 0;
+            chapters.forEach((chapter, index) => chapter.toggleAttribute("data-current", index === scene));
+            showProgress();
+            for (const step of scenes[scene]) await play(step);
+          }
+          wrap.dataset.resetting = "";
+          await wait(300);
+          resetWindow();
+          delete wrap.dataset.resetting;
+        }
+      } catch (error) {
+        if (error !== STOP) throw error;
+      } finally {
+        if (token === run) delete cursor.dataset.on;
+      }
+    }
+
+    function stopTour() {
+      if (tourBar.dataset.state === "stopped") return;
+      run++;
+      tourBar.dataset.state = "stopped";
+      delete cursor.dataset.on;
+      delete wrap.dataset.resetting;
+      delete composer.dataset.typing;
+      if (typed) channelInput.value = "";
+      typed = false;
+    }
+
+    function playFrom(index: number) {
+      run++;
+      delete wrap.dataset.resetting;
+      resetWindow();
+      tour(index);
+    }
+
+    if (!reducedMotion && !phone.matches) {
+      tourBar.hidden = false;
+
+      const takeOver = (event: Event) => {
+        if (event.isTrusted) stopTour();
+      };
+      for (const node of [wrap, keybar]) {
+        node.addEventListener("pointerdown", takeOver);
+        node.addEventListener("keydown", takeOver);
+      }
+
+      tourBar.addEventListener("click", (event) => {
+        const target = event.target as HTMLElement;
+        const chapter = target.closest<HTMLElement>("[data-tour-chapter]")?.dataset.tourChapter;
+        if (chapter) playFrom(Number(chapter));
+        else if (target.closest("[data-tour-restart]")) playFrom(0);
+        else if (target.closest("[data-tour-toggle]")) setPaused(!userPaused);
+      });
+
+      new IntersectionObserver(([entry]) => (offscreen = entry.intersectionRatio < 0.6), { threshold: [0, 0.6] }).observe(app);
+
+      phone.addEventListener("change", () => {
+        if (!phone.matches) return;
+        stopTour();
+        tourBar.hidden = true;
+      });
+
+      cursor.style.transition = "none";
+      pointAt(channelInput);
+      cursor.getBoundingClientRect();
+      cursor.style.transition = "";
+      tour(0);
+    }
   }
 </script>
