@@ -517,6 +517,13 @@
   margin: 0 10px 0 8px;
 }
 
+/* A phone plays one scene. */
+@media (max-width: 900px) {
+  .sk-tour-chapters {
+    width: 180px;
+  }
+}
+
 /* Two classes, to outrank the page's own button reset. */
 .sk-tour .sk-tour-chapter {
   display: flex;

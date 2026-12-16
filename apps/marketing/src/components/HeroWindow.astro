@@ -642,17 +642,16 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     scrollDown(paneOf(lastChannel).querySelector<HTMLElement>("[data-log]")!);
 
     // The tour: Jordan's cursor plays the window by itself, clicking the same
-    // buttons a visitor would, through three scenes in a loop. The bar under
-    // the window names the scenes and jumps to one. The first real click or
-    // key press in the window or the questions bar stops the tour and leaves
-    // the window to the visitor. It plays only while the window is mostly in
-    // view, and not on a phone or with reduced motion.
+    // buttons a visitor would, through three scenes in a loop, or on a phone
+    // the first scene alone, shortened. The bar under the window names the
+    // scenes and jumps to one. The first real click or key press in the window
+    // or the questions bar stops the tour and leaves the window to the
+    // visitor. It plays only while the window is mostly in view, and not with
+    // reduced motion.
     const wrap = app.parentElement!;
     const cursor = wrap.querySelector<HTMLElement>("[data-tour-cursor]")!;
     const tourBar = document.querySelector<HTMLElement>("[data-tour]")!;
     const toggle = tourBar.querySelector<HTMLButtonElement>("[data-tour-toggle]")!;
-    const chapters = [...tourBar.querySelectorAll<HTMLElement>(".sk-tour-chapter")];
-    const fills = chapters.map((chapter) => chapter.querySelector<HTMLElement>("[data-tour-fill]")!);
     const sendButton = composer.querySelector<HTMLButtonElement>(".sk-app-send")!;
 
     // Kept in step with the cursor's transition in sketchbook-window.css.
@@ -674,17 +673,36 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
     const latestSource = () => [...views.querySelectorAll('[data-view]:not([hidden]) .sk-app-source')].pop();
     const STATUS = "@Sabha Agent how do customers get status updates?";
 
-    // In the order of tourScenes above.
-    const scenes: Step[][] = [
+    const statusPill = () => paneOf("support").querySelector('[data-open-thread="status"]');
+    const confirmButton = () => views.querySelector('[data-view="thread:status"] [data-proposal-action="confirm"]');
+
+    // In the order of tourScenes above. A phone has room for the first scene
+    // only, without the question asked before the page is confirmed: its
+    // threads open over the channel, so each one is closed on the way back.
+    const scenes: Step[][] = phone.matches ? [
+      [
+        hold(600),
+        click(statusPill),
+        hold(1200),
+        click(confirmButton),
+        hold(1400),
+        click(() => app.querySelector("[data-panel-close]")),
+        hold(500),
+        ...ask(STATUS),
+        hold(2200),
+        click(latestSource),
+        hold(2600),
+      ],
+    ] : [
       // Confirm a page: Support asks before the page is confirmed, confirms
       // it, asks again and opens the source.
       [
         hold(600),
         ...ask(STATUS),
         hold(2800),
-        click(() => paneOf("support").querySelector('[data-open-thread="status"]')),
+        click(statusPill),
         hold(1200),
-        click(() => views.querySelector('[data-view="thread:status"] [data-proposal-action="confirm"]')),
+        click(confirmButton),
         hold(1400),
         ...ask(STATUS),
         hold(2200),
@@ -710,6 +728,12 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
         hold(3200),
       ],
     ];
+
+    tourBar.querySelectorAll<HTMLElement>("[data-tour-chapter]").forEach((button) => {
+      if (Number(button.dataset.tourChapter) >= scenes.length) button.remove();
+    });
+    const chapters = [...tourBar.querySelectorAll<HTMLElement>(".sk-tour-chapter")];
+    const fills = chapters.map((chapter) => chapter.querySelector<HTMLElement>("[data-tour-fill]")!);
 
     const lengthOf = (step: Step) =>
       step.kind === "wait" ? step.ms : step.kind === "post" ? REPLY : MOVE + PRESS + (step.kind === "type" ? step.text.length * CHAR : step.kind === "send" ? REPLY : 0);
@@ -825,7 +849,8 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       lastChannel = "support";
       lastDirect = "dm-agent";
       app!.querySelector<HTMLElement>("[data-dm-dot]")!.hidden = false;
-      panelWanted = true;
+      panelWanted = !phone.matches;
+      if (phone.matches) app!.dataset.panel = "closed";
       showSection("home");
     }
 
@@ -877,14 +902,16 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
       tour(index);
     }
 
-    if (!reducedMotion && !phone.matches) {
+    if (!reducedMotion) {
       tourBar.hidden = false;
 
+      // On a phone a finger on the window may only be scrolling the page, so
+      // a tap takes over there rather than a touch.
       const takeOver = (event: Event) => {
         if (event.isTrusted) stopTour();
       };
       for (const node of [wrap, keybar]) {
-        node.addEventListener("pointerdown", takeOver);
+        node.addEventListener(phone.matches ? "click" : "pointerdown", takeOver);
         node.addEventListener("keydown", takeOver);
       }
 
@@ -898,8 +925,8 @@ const stack = (["maya", "ama", "ravi", "hannah"] as const).map((key) => people[k
 
       new IntersectionObserver(([entry]) => (offscreen = entry.intersectionRatio < 0.6), { threshold: [0, 0.6] }).observe(app);
 
+      // The scenes were chosen for the layout the page loaded in.
       phone.addEventListener("change", () => {
-        if (!phone.matches) return;
         stopTour();
         tourBar.hidden = true;
       });
