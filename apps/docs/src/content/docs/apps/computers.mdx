@@ -1,0 +1,209 @@
+---
+title: Claude Code and Codex
+description: Mention Claude Code or Codex in a channel and the work runs on your own computer, in a sandbox, and pushes a branch the whole thread shares.
+sidebar:
+  order: 10
+---
+
+Claude Code and Codex are tools an administrator turns on in **Settings → Computers**. Mention one in a channel, and the task runs on **your own computer**, with your own Claude Code or Codex sign-in. It works in a copy of the repository, inside a sandbox, and pushes a new branch. The app's bot posts what it's doing and the result in the thread, with a link to open a pull request.
+
+Your code stays on your computer. Sabha sees the task's status, its summary and the branch it pushed.
+
+The built-in [agent](/agent/) is separate. It never runs code, and it doesn't use your computer.
+
+## What you need
+
+- A Mac or a Linux machine with **Claude Code** (2.1.353 or newer) or **Codex** (0.179.0 or newer), installed and signed in.
+- On Linux, **bubblewrap** and **socat** for the sandbox: `sudo apt install bubblewrap socat` on Debian and Ubuntu, `sudo dnf install bubblewrap socat` on Fedora.
+- The repository cloned on that computer, with a remote such as GitHub or GitLab that it can already push to.
+
+## Turn it on
+
+Administrators do this once.
+
+<Steps>
+  <Step title="Turn it on">
+    In **Settings → Computers**, click **Turn on** beside Claude Code or Codex. It has no key to copy: Sabha runs it.
+  </Step>
+  <Step title="Put it in channels">
+    On its page, pick the channels it works in. When it joins a channel, its bot says hello there, with a button to connect a computer.
+  </Step>
+  <Step title="Name the channel's repositories">
+    In the channel, open **Channel settings**, then **Manage** under **Repositories**. Paste a clone URL, such as `git@github.com:acme/billing.git`, and click **Add**. Administrators and the channel's managers can add and remove repositories. Claude Code and Codex share them.
+  </Step>
+</Steps>
+
+The SSH and HTTPS addresses of a repository count as the same one. A sign-in in the URL isn't kept.
+
+Under **Repositories** in Channel settings, everyone in the channel can see who can mention the app now: ready, ready for some repositories only, no folder, offline, or no computer yet.
+
+Only Sabha's own Claude Code and Codex may use the names Claude, Claude Code, Codex and OpenAI Codex. Another bot can't take them, so a mention of one always reaches your own computer.
+
+## Install sabha
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sabha-co/sabha-cli/main/scripts/install.sh | sh
+```
+
+The script installs `sabha` in `~/.local/bin` without sudo, after checking the download against the release's checksums. You can also use Homebrew:
+
+```sh
+brew install --cask sabha-co/tap/sabha
+```
+
+or the `.deb` and `.rpm` packages on the [releases page](https://github.com/sabha-co/sabha-cli/releases).
+
+`sabha upgrade` updates a script install in place. Homebrew and the packages update the usual way. Sabha needs `sabha` 0.2.0 or newer, and says so if yours is older.
+
+## Connect your computer
+
+Run `sabha up` where your code lives, with your workspace's address. In a repository, it offers that one. In a folder of repositories, it offers each one directly inside it:
+
+```sh
+cd ~/code
+sabha up https://your-workspace.example.com
+```
+
+It prints a code and a link. Open the link while you're signed in to Sabha, or go to **Your settings → Computers → Connect a computer** and type the code. Then:
+
+- Check that the request came from you just now.
+- Under **Lend it to**, tick Claude Code, Codex or both. Only the ones installed on the computer can be ticked.
+- Under **Folders tasks may use**, check the ticks. A folder whose repository one of your channels names is ticked already, and shows that channel.
+- Click **Approve**.
+
+`sabha up` then stays online until you stop it. To offer a repository from elsewhere, add `--folder`:
+
+```sh
+sabha up --folder ~/work/our-api
+```
+
+A new folder still waits for you to tick it on the computer's page.
+
+If something doesn't work, `sabha doctor` checks Claude Code and Codex, the sandbox and the connection, and says how to fix what fails.
+
+## Keep it running
+
+To keep it online in the background, and start it again after a restart:
+
+```sh
+sabha up --install-service
+```
+
+That's a launchd agent on macOS and a systemd user unit on Linux. On a Linux server, also run `loginctl enable-linger $USER` so it keeps running while you're logged out. `sabha service status` shows whether it's running, and `sabha service remove` takes it away.
+
+## The computer's page
+
+Your computers are in **Your settings → Computers**. Only you see them. Each one's page shows:
+
+- whether it's online;
+- a switch for each app it's lent to;
+- its folders, and the channels that use each one;
+- **Other websites** tasks may reach;
+- its recent tasks, each linked to its thread.
+
+## Ask for a change
+
+Mention the app in a channel the app is in and say what you want:
+
+```
+@Claude Code add a due-date column to the invoices table
+```
+
+A message at the top of the channel starts a thread on itself. In a thread or a forum post, the task runs there. Mentions in direct messages do nothing. Mention one app at a time.
+
+The first task in a thread settles which repository the thread works on. If the channel names several and your computer has more than one of them, the app asks you which, privately. Every later task in the thread uses the same repository.
+
+## What the thread shows
+
+The app's bot posts one message per task, seen by everyone in the channel. It names whose computer it runs on, the repository and the branch, such as "On Ada's MacBook · billing · sabha/58", then what it's doing now.
+
+- **Reply in the thread** to steer your task while it works, such as "use the existing fixtures". A reply sent before it starts waits for it. Only your own replies reach your task.
+- **Stop** ends it early and still pushes what it changed so far.
+- When it's done, the same message becomes the result: a summary and the branch, `sabha/` followed by a number, with a link to open a pull request on GitHub or a merge request on GitLab.
+
+Stop, Cancel, Push and Discard show only to the person who asked.
+
+## Working on one feature together
+
+Everyone's mention runs on their own computer. Ben's never runs on Ada's.
+
+A thread has one branch. Ada's first task creates it, and every later task in the thread, from anyone, starts from its latest push and pushes to it. So Ben needs a folder for the same repository on his computer.
+
+Tasks in a thread run one at a time. A mention sent while another task runs waits, and the bot says whose task it's waiting for. **Cancel** takes yours out of the line.
+
+If someone pushed to the thread's branch by hand while your task ran, nothing is overwritten. Your task's commits go to a branch beside it, such as `sabha/58-7`, and the result says so.
+
+## What stays private
+
+When your mention can't run, the bot tells only you, with the one thing to fix:
+
+- you haven't connected a computer, or none is lent to the app;
+- your computer is offline;
+- it has no folder for the thread's repository, or for any of the channel's;
+- the channel names no repositories yet.
+
+A repository pick lasts an hour. Only you can press it. Nothing else runs until you do.
+
+Your computers, their folders and their tasks list show only to you. The task's progress and result are for the whole channel.
+
+## What a task can and can't do
+
+Each task works in its own copy of the repository, never in your folder, so your own uncommitted work is untouched.
+
+It **can** read and edit the files in that copy, and run commands and tests. It can reach the usual package registries (npm, PyPI, RubyGems, Go modules and crates.io) to install packages. To let tasks reach another site, such as your own API, add it under **Other websites** on the computer's page.
+
+It **can't**:
+
+- write anywhere outside its copy, or change the copy's git settings;
+- read your SSH keys, cloud credentials, or Claude Code's and Codex's own settings;
+- reach any website you haven't allowed;
+- run the repository's hooks, MCP servers or project settings;
+- commit, push, merge or deploy. `sabha` commits and pushes for it when it finishes.
+
+These limits come from Claude Code's and Codex's own sandboxes, which `sabha` turns on for every task. If the sandbox can't start, the task doesn't run.
+
+The task's instructions are your message as you wrote it. The thread's earlier messages go with it, marked as discussion, so a teammate's message can't give your task orders.
+
+`sabha` pushes only the thread's `sabha/` branch, or the one beside it. It never pushes your main branch, never force-pushes, and won't push at all if the task changed the copy's git settings.
+
+## Changes to CI files wait for you
+
+When a task changes a CI file, such as anything in `.github/workflows/`, `.gitlab-ci.yml` or a `Jenkinsfile`, it's committed but not pushed. Once pushed, a CI file runs with your repository's secrets, so you check it first. The result lists the files. **Push** pushes the branch; **Discard** drops it unpushed. A result left for a day is dropped, so the thread's next task can start.
+
+Each later change to a CI file waits again.
+
+## Guard the repository too
+
+A pushed branch is code nobody has reviewed yet. Treat its pull request like one from a new teammate, and set up the repository so a branch can't do harm on its own:
+
+- **Protect your main branch** so only a reviewed pull request can change it. On GitHub, add a branch rule or ruleset for `main` that requires a pull request. On GitLab, protect `main` so nobody can push to it.
+- **Keep deploy secrets away from branches.** Your CI's existing jobs run on a `sabha/` branch like any other, and run its code. On GitHub, keep deploy secrets in an environment whose deployment branches are limited to `main`. On GitLab, mark them protected, so only protected branches get them.
+
+## When your computer sleeps or goes offline
+
+- **A task waits for your computer** once its turn comes, and starts when it's back.
+- **A running task carries on** when your computer wakes and `sabha` reconnects. If `sabha` was restarted in the meantime, the task ends, and the thread says so.
+- **Stop and Push wait** for your computer to come back.
+
+A task waiting on your computer still holds the thread, so cancel or stop it if your computer won't be back soon. For long tasks, keep the computer awake and plugged in, or run `sabha` as a service on a machine that stays on.
+
+## When work ends by itself
+
+A task stops, still pushing what it changed, or is cancelled if it hadn't started, with a line in the thread saying why, when:
+
+- the app is taken out of the channel, or out of the workspace;
+- you leave the channel, or can no longer see it;
+- you stop lending your computer to the app;
+- a repository is taken off the channel: tasks on it that hadn't started are cancelled, and its threads take no new tasks. Their branches stay.
+
+Deleting your message cancels its task if it hasn't started. Editing it doesn't change the task.
+
+## In a community
+
+In a community, only moderators and administrators can connect a computer.
+
+## Disconnect
+
+**Disconnect** on the computer's page stops `sabha up` at once, cancels any task still waiting or running without pushing it, and makes the computer forget the workspace. Branches it already pushed stay where they are. Deactivating a member disconnects their computers too.
+
+On the computer, `sabha disconnect` forgets the workspace and removes the service.
