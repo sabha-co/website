@@ -16,5 +16,5 @@
 	// Only /docs reaches this Worker; everything else on the host goes to
 	// Rails. "/docs*" rather than "/docs/*": it also matches the bare "/docs"
 	// and "/docs?query" (route matching includes the query string).
-	"routes": [{ "pattern": "next.sabha.co/docs*", "zone_name": "sabha.co" }],
+	"routes": [{ "pattern": "sabha.co/docs*", "zone_name": "sabha.co" }],
 }

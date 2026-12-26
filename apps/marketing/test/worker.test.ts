@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function visit(headers: Record<string, string>) {
-  const request = new Request("https://next.sabha.co/", { headers: { "User-Agent": BROWSER, ...headers } });
+  const request = new Request("https://sabha.co/", { headers: { "User-Agent": BROWSER, ...headers } });
   return worker.fetch(request as any, env);
 }
 

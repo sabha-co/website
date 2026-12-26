@@ -11,7 +11,7 @@ test("robots.txt lists all three sitemaps on the site's host", { skip: !built },
   const robots = read("robots.txt");
 
   for (const path of ["/sitemap.xml", "/docs/sitemap-index.xml", "/blog/sitemap.xml"]) {
-    assert.match(robots, new RegExp(`^Sitemap: https://next\\.sabha\\.co${path.replaceAll(".", "\\.")}$`, "m"));
+    assert.match(robots, new RegExp(`^Sitemap: https://sabha\\.co${path.replaceAll(".", "\\.")}$`, "m"));
   }
 });
 
@@ -28,9 +28,9 @@ test("every file a page loads is served from /_site", { skip: !built }, () => {
 });
 
 test("canonical URLs are the clean paths people share", { skip: !built }, () => {
-  assert.match(read("index.html"), /<link rel="canonical" href="https:\/\/next\.sabha\.co\/">/);
-  assert.match(read("about.html"), /<link rel="canonical" href="https:\/\/next\.sabha\.co\/about">/);
-  assert.match(read("about.html"), /<meta property="og:url" content="https:\/\/next\.sabha\.co\/about">/);
+  assert.match(read("index.html"), /<link rel="canonical" href="https:\/\/sabha\.co\/">/);
+  assert.match(read("about.html"), /<link rel="canonical" href="https:\/\/sabha\.co\/about">/);
+  assert.match(read("about.html"), /<meta property="og:url" content="https:\/\/sabha\.co\/about">/);
 });
 
 test("the CSP placeholder was filled in", { skip: !built }, () => {

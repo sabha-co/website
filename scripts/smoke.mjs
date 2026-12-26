@@ -3,7 +3,7 @@
 // and the security headers, so do their query-string and trailing-slash forms,
 // and the paths Rails keeps still come from Rails.
 //
-//   node scripts/smoke.mjs --app docs [--base https://next.sabha.co] [--tenant 1000001]
+//   node scripts/smoke.mjs --app docs [--base https://sabha.co] [--tenant 1000001]
 
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
@@ -48,7 +48,7 @@ export function linkVariants(path) {
   return variants;
 }
 
-export async function smoke({ app, base = "https://next.sabha.co", tenant, fetch = globalThis.fetch }) {
+export async function smoke({ app, base = "https://sabha.co", tenant, fetch = globalThis.fetch }) {
   const paths = CLAIMED_PATHS[app];
   if (!paths) throw new Error(`Unknown app "${app}"; expected one of ${Object.keys(CLAIMED_PATHS).join(", ")}`);
 
@@ -86,7 +86,7 @@ async function main() {
   const { values } = parseArgs({
     options: {
       app: { type: "string" },
-      base: { type: "string", default: "https://next.sabha.co" },
+      base: { type: "string", default: "https://sabha.co" },
       tenant: { type: "string" },
     },
   });
