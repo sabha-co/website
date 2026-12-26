@@ -1,6 +1,6 @@
 # Sabha blog
 
-The blog at **next.sabha.co/blog**: an [EmDash](https://github.com/emdash-cms/emdash) site (Astro on a Cloudflare Worker, with D1 and R2), started from EmDash's Cloudflare blog template. Worker routes send `/blog` and `/_emdash` to it (`wrangler.jsonc`); every other path on the host reaches Rails. It moved here from `sabha-co/sabha-blog` and `sabha.co/blog`, history included.
+The blog at **sabha.co/blog**: an [EmDash](https://github.com/emdash-cms/emdash) site (Astro on a Cloudflare Worker, with D1 and R2), started from EmDash's Cloudflare blog template. Worker routes send `/blog` and `/_emdash` to it (`wrangler.jsonc`); every other path on the host reaches Rails. It moved here from `sabha-co/sabha-blog`, history included.
 
 ## Running locally
 
@@ -55,6 +55,6 @@ D1 has Time Travel (point-in-time restore for 30 days); R2 holds the uploads.
 
 ### Passkeys and the host
 
-EmDash binds passkeys to `EMDASH_SITE_URL`'s host (the relying-party id), and setup must never run at the workers.dev address. `EMDASH_SITE_URL` is `https://sabha.co`, the launch domain, with `https://next.sabha.co` in `EMDASH_ALLOWED_ORIGINS`: a passkey made for sabha.co works on any of its subdomains, so the same passkeys sign in on both hosts and nothing changes at the domain switch. The admin's canonical address is `sabha.co/_emdash/admin`.
+EmDash binds passkeys to `EMDASH_SITE_URL`'s host (the relying-party id), and setup must never run at the workers.dev address. `EMDASH_SITE_URL` is `https://sabha.co`, with `https://next.sabha.co` in `EMDASH_ALLOWED_ORIGINS`: a passkey made for sabha.co works on any of its subdomains, so the same passkeys sign in on both hosts. The admin's canonical address is `sabha.co/_emdash/admin`.
 
 Moving to a host outside sabha.co would need a new passkey per admin: deploy with both hosts' routes and `EMDASH_SITE_URL` set to the new one, sign in on the old host, choose **Continue on <new host>** in Settings → General and register a passkey there.

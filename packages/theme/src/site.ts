@@ -1,8 +1,7 @@
 // The one place the sites' host lives. Astro configs, canonical URLs,
 // robots.txt and sitemaps import it; each app's wrangler.jsonc repeats it once
-// in its routes and vars. Moving to sabha.co is one edit here and one per
-// wrangler.jsonc.
-export const HOST = "next.sabha.co";
+// in its routes and vars.
+export const HOST = "sabha.co";
 export const SITE_URL = `https://${HOST}`;
 
 // Rails answers these on the same host, so links stay relative.

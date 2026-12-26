@@ -2,7 +2,7 @@ name: Deploy
 
 # Deploys one app to Cloudflare, by hand only, from main. The job runs in the
 # "production" environment, which holds the Cloudflare token and only accepts
-# main, so no PR code ever sees the token. A smoke check against next.sabha.co
+# main, so no PR code ever sees the token. A smoke check against sabha.co
 # follows.
 #
 # Rolling back: `wrangler rollback` from the app's directory, or redeploy an
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://next.sabha.co
+      url: https://sabha.co
     env:
       APP: ${{ inputs.app }}
     steps:

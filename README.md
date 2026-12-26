@@ -1,6 +1,6 @@
 # Sabha website
 
-Sabha's public sites, each an Astro app deployed as its own Cloudflare Worker on one host (`next.sabha.co` for now):
+Sabha's public sites, each an Astro app deployed as its own Cloudflare Worker on one host (`sabha.co`):
 
 | App | Path | What it is |
 |---|---|---|
@@ -25,10 +25,10 @@ Node 24 and pnpm 12 (`packageManager` pins it). New releases install after a one
 ## Check a deploy
 
 ```bash
-pnpm smoke --app docs                       # against next.sabha.co
+pnpm smoke --app docs                       # against sabha.co
 pnpm smoke --app blog --base http://localhost:8787
 ```
 
 The smoke script requests the app's claimed paths, checks their status and security headers, and confirms `/session/new` and `/up` still come from Rails.
 
-Deploys are manual, from the Deploy workflow on `main`. Moving the sites to sabha.co at launch: `docs/cutover.md`.
+Deploys are manual, from the Deploy workflow on `main`. Moving the sites from next.sabha.co to sabha.co: `docs/cutover.md`.
