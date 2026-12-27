@@ -1,6 +1,6 @@
 # Moving the sites to sabha.co
 
-The app already runs on sabha.co, and the code names `sabha.co` as the sites' host. These steps put the sites there. Until they're done, `/` on sabha.co goes to sign-in, and `/docs`, `/terms`, `/privacy` and the other marketing pages are not found. The blog already serves both hosts, and its admin passkeys are bound to sabha.co, so it needs no passkey step.
+The app already runs on sabha.co, and the code names `sabha.co` as the sites' host. These steps put the sites there. Until they're done, `/` on sabha.co goes to sign-in, and `/docs`, `/terms`, `/privacy` and the other marketing pages are not found. The blog already serves sabha.co, and its admin passkeys are bound to it, so it needs no passkey step.
 
 ## The switch
 
@@ -13,8 +13,7 @@ The app already runs on sabha.co, and the code names `sabha.co` as the sites' ho
 
 ## After the switch
 
-1. Redirect `next.sabha.co/*` to `https://sabha.co/${1}` at the zone (Single Redirect, 301, query string kept), once nothing needs `next.sabha.co` any more.
-2. Remove the `next.sabha.co` routes left on the zone (Workers Routes in the dashboard; a deploy adds routes but doesn't delete old ones), and drop `EMDASH_ALLOWED_ORIGINS` from the blog.
+`next.sabha.co` stays as the app's staging site, without these sites, so don't redirect it. Remove the `next.sabha.co` routes left on the zone (Workers Routes in the dashboard; a deploy adds routes but doesn't delete old ones).
 
 ## Rolling back
 
