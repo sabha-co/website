@@ -45,7 +45,7 @@ All paths are under `/api/v1`.
 | `users.setPhoto` | `PUT /profile/icon` | URL |
 | `search.messages` | `GET /search` | URL |
 | `files.uploadV2` | A multipart `attachment` on a new message | One request, not three |
-| `users.lookupByEmail` | Not in Sabha | Apps don't see members' email addresses |
+| `users.lookupByEmail` | Not in Sabha | With **See email addresses**, `GET /users` carries each person's `email` to match on |
 | `views.open` | Not in Sabha | Ask in the channel, or link out |
 
 ## Scopes
@@ -55,6 +55,7 @@ All paths are under `/api/v1`.
 | `chat:write`, `reactions:write`, `commands` | Post and react (`post`) |
 | `channels:history`, `groups:history`, `im:history`, `reactions:read`, `search:read` | Read messages in its channels (`read_messages`) |
 | `channels:read`, `groups:read`, `users:read` | See people and channels (`read_directory`) |
+| `users:read.email` | See email addresses (`read_emails`) |
 | `im:write` | Start direct messages (`dm`) |
 | `channels:manage`, `channels:join`, `groups:write` | Create and join channels (`manage_channels`) |
 | `app_mentions:read` | None: an app always hears its mentions |
@@ -66,12 +67,13 @@ Slack's `missing_scope` is Sabha's `missing_permission`, with the same `needed`.
 | Slack | Sabha | Change |
 |---|---|---|
 | `message` | `message_created` | Field names: `message.body.plain` for `text` |
-| `app_mention` | `message_created` with `mentions_app: true` | One check |
+| `app_mention` | `message_created` with `mentions_app: true` | One check. An edit that adds the app's name arrives as `message_updated` with `reason: "mention"`. |
 | `message_changed`, `message_deleted` | `message_updated`, `message_deleted` | Field names |
 | Threaded `message` | `message_created` in the thread's channel, with `message.thread` | Thread by message id |
 | `reaction_added`, `reaction_removed` | `reaction_created`, `reaction_deleted` | The emoji, not its name |
 | `message_metadata_posted` and the like | The ordinary message events, carrying `message.metadata` | No separate metadata events |
 | `member_joined_channel` | Not in Sabha | |
+| `team_id`, `authorizations` | `workspace` and `app.user_id` on every event | `workspace.id` is the workspace's number on sabha.co; a self-hosted install has none |
 
 ## Requests Sabha sends
 

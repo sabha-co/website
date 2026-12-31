@@ -13,6 +13,8 @@ It takes a Slack incoming-webhook message, so a tool built for Slack works when 
 
 On the app's **Incoming webhooks** tab, pick one of the app's channels and create a URL. The channel has to be on the app's **Access** tab first. It's shown once; Sabha keeps only a hash of it. If you lose it, remove it and make another.
 
+For a tool listed in **Settings → Apps**, such as Grafana, GitLab or Jenkins, its card makes the app and its webhook together: pick the channel, and it shows the URL once with that tool's steps. **Any tool that posts to Slack** does the same for one that isn't listed.
+
 ## Post to it
 
 ```bash
@@ -20,7 +22,7 @@ curl -X POST https://chat.example.com/webhooks/<token> -H "Content-Type: applica
   -d '{ "text": "*Build 812* passed: <https://ci.example.com/812|details>" }'
 ```
 
-It reads JSON, or a form field named `payload`:
+It reads JSON, a form field named `payload`, or raw JSON sent with curl's default form content type:
 
 ```bash
 curl -X POST https://chat.example.com/webhooks/<token> --data-urlencode 'payload={"text": "Build 812 passed"}'
@@ -30,11 +32,11 @@ curl -X POST https://chat.example.com/webhooks/<token> --data-urlencode 'payload
 - `blocks` are kept as a [card](/apps/cards/) when Sabha supports every block, images included. Buttons that answer a click are dropped, since a webhook can't hear clicks; link buttons stay. Otherwise the blocks are shown as formatted text.
 - Slack's legacy `attachments` are shown as formatted text.
 
-A tool that retries can send an `Idempotency-Key` header. A second post with the same key on the same URL posts nothing new.
+A tool that retries can send an `Idempotency-Key` header, 1 to 255 printable ASCII characters. A second post with the same key on the same URL posts nothing new and answers `ok`.
 
 ### What's ignored
 
-`channel` (it always posts to its own channel), `thread_ts`, `username`, `icon_url`, `icon_emoji` and attachment `color` are ignored, not refused. Mentions never notify: `<@U…|ann>` shows as "@ann", and `<!channel>` and `<!here>` show as text. An update (a body with `ts`) or a reaction posts nothing and still answers `ok`.
+`channel` (it always posts to its own channel), `thread_ts`, `username`, `icon_url`, `icon_emoji`, `reply_broadcast` and attachment `color` are ignored, not refused. Mentions never notify: `<@U…|ann>` shows as "@ann", a bare `<@U…>` shows nothing, since its id is Slack's, and `<!channel>`, `<!here>` and `<!everyone>` show as text. An update (a body with `ts`) or a reaction posts nothing and still answers `ok`.
 
 ### Answers
 
@@ -42,18 +44,19 @@ Like Slack, it answers `200` with the body `ok`, or the error's name as the whol
 
 | Status | Body | When |
 |---|---|---|
-| 400 | `invalid_payload` | Not JSON or a `payload` field, or over a limit |
+| 400 | `invalid_payload` | Not JSON or a `payload` field, such as plain text, a JSON array or a `text` that isn't a string, or over a limit |
+| 400 | `invalid_idempotency_key` | An `Idempotency-Key` that's empty, too long or not printable ASCII |
 | 400 | `no_text` | Nothing to show |
 | 404 | `no_service` | The URL is unknown, its app was removed, or the app left the channel |
 | 410 | `channel_is_archived` | The channel is archived |
-| 429 | `rate_limited` | More than 60 posts a minute. Retry after `Retry-After`. |
+| 429 | `rate_limited` | More than 60 posts a minute, or one address trying many unknown URLs. Retry after `Retry-After`. |
 | 503 | `workspace_offline` | The workspace is briefly offline. Retry after `Retry-After`. |
 
-Limits: 256 KB, 50 blocks, 20 attachments, 25 fields per attachment, and 40,000 characters once rendered.
+Limits: 256 KB, JSON nested up to 10 levels, 50 blocks, 20 attachments, 25 fields per attachment, and 40,000 characters once rendered.
 
 ## Alertmanager and Grafana
 
-The same URL takes Alertmanager and Grafana notifications as they send them, with nothing to template. Each alert group becomes one [alert card](/apps/messages/#alerts). While the group fires, every notification for it updates that card in place, without notifying anyone. Once it resolves, its next firing starts a new card.
+The same URL takes Alertmanager and Grafana notifications as they send them, with nothing to template. Each alert group becomes one [alert card](/apps/messages/#alerts). While the group fires, every notification for it, its resolve included, updates that card in place, without notifying anyone or marking it edited. Once it resolves, its next firing starts a new card. A resolve with no firing card, as when someone deleted it, posts nothing. A notification looks for its group's card among the app's 500 newest alert cards in the channel, so an older card stays firing.
 
 - **Alertmanager:** add a `webhook_configs` receiver with the URL, and `send_resolved: true` so cards turn resolved.
 - **Grafana:** in **Alerting → Contact points**, add a **Webhook** contact point with the URL and method POST.

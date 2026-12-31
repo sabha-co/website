@@ -1,16 +1,18 @@
 ---
 title: Import from Slack
-description: Bring a Slack workspace's channels, people, threads and reactions into Sabha, the way your team remembers them.
+description: Bring a Slack workspace's channels, people, threads, reactions and files into Sabha, the way your team remembers them.
 sidebar:
   order: 5
   badge: Beta
 ---
 
-A self-hosted Sabha can bring in a Slack workspace's history: its channels, people, threads, reactions and formatting. It runs from the browser, shows you what it will do before anything is written, and notifies no one. Workspaces on sabha.co can't import from Slack yet.
+Any Sabha workspace, on sabha.co or your own server, can bring in a Slack workspace's history: its channels, people, threads, reactions, files and formatting. It runs from Settings, shows you what it will do before anything is written, and notifies no one.
 
 ## What you need
 
 A Slack export ZIP. A workspace owner or admin makes one in Slack under **Settings & administration → Workspace settings → Import/Export Data**: click **Export** and wait for the download link.
+
+The export can be up to 1 GB on your own server, or 95 MB on sabha.co. Sabha refuses a bigger one before it uploads. In Slack, export a shorter date range instead, and import each one in turn.
 
 <Aside type="note" title="What your Slack plan exports">
   Free and Pro workspaces export public channels only. Business+ and Enterprise exports also include private channels and direct messages.
@@ -19,23 +21,23 @@ A Slack export ZIP. A workspace owner or admin makes one in Slack under **Settin
 ## Run the import
 
 <Steps>
-  <Step title="Open the importer">
-    As an administrator, go to `/importer` on your workspace, such as `https://chat.example.com/importer`. It isn't in the navigation.
+  <Step title="Open Import & export">
+    As an administrator, go to **Settings → Import & export**.
   </Step>
   <Step title="Upload the export">
-    Click **Choose zip…** and pick the export. A ZIP that was unzipped and compressed again, as a Mac's **Compress** does, works too.
+    Under **Your Slack export**, click **Choose zip…** and pick the export. A ZIP that was unzipped and compressed again, as a Mac's **Compress** does, works too.
   </Step>
   <Step title="Read the review">
     Sabha reads the export and shows what an import would bring in, with nothing written yet. It warns you about anything it would leave out entirely, and about channels whose names you already use: those come in beside your existing channel, not into it.
   </Step>
   <Step title="Start the import">
-    Click **Start import**. The page follows progress channel by channel. You can close it and come back; a reload or a restart picks up where the import is.
+    Click **Start import**. The page follows progress channel by channel. You can close it and come back. If Sabha restarts during the review or the import, it carries on by itself a few seconds later.
   </Step>
 </Steps>
 
-When it's done, the page shows what came in and lists the apps and webhooks the Slack workspace had, to set up again. Something that posted into Slack, such as CI, can post to Sabha through an [incoming webhook](/apps/incoming-webhooks/). The ZIP is deleted once the import completes.
+When it's done, the page folds to one line, **Imported on** and the date. **See what came in** opens what came across and the apps and webhooks the Slack workspace had, to set up again. Something that posted into Slack, such as CI, can post to Sabha through an [incoming webhook](/apps/incoming-webhooks/). The ZIP is deleted once the import completes.
 
-Importing into a workspace people are using is safe. History comes in without notifications, pushes or unread badges, a day at a time, so Sabha stays responsive.
+Importing into a workspace people are using is safe. History comes in without notifications, pushes or unread badges, a day at a time, so Sabha stays responsive. One import runs at a time, so on sabha.co yours may wait for another workspace's to finish.
 
 ## What comes across
 
@@ -43,49 +45,72 @@ Importing into a workspace people are using is safe. History comes in without no
 |---|---|
 | Public channel | Open channel, with its name, and its purpose or topic as its description |
 | Private channel | Closed channel |
+| `#general`, whatever it's called now (often `#all-` and your workspace's name) | Its history goes into the workspace's first channel, General, which keeps its own name and description. The review lists it as, for example, "#all-acme to merge into General". |
 | Direct message, group DM | Direct message between the same people, reused if it already exists |
 | Archived channel | Archived channel |
 | Channel members | Channel members, starting with nothing unread. The administrator running the import joins every public channel too. |
+| Channel creator | The channel's [manager](/workspace/permissions/#channel-managers), if they came in active |
 | Thread | Thread, followed by its starter and everyone who replied |
 | Formatting | Paragraphs, line breaks, lists, code blocks, quotes, bold, italic, strikethrough, code and links |
 | `@person`, `#channel` | Real mentions and channel links. A channel that wasn't imported stays as `#name` text. |
 | `@here`, `@channel`, user groups | Text. Imported history never notifies anyone. |
 | Emoji and reactions | The emoji itself, with skin tones. Custom emoji stay as `:name:`. |
+| Forwarded message | A quote under whatever was written with it, signed with its author and date |
 | Bot messages with attachments, buttons or menus | Their text |
 | Channel renames and archiving | Channel events, dated when they happened |
 | Pins | The most recently pinned message. Sabha pins one message per channel. |
 | Profile pictures | Downloaded in the background afterwards |
+
+Slack's `#general` comes in as a channel of its own instead when General is closed, or holds history from Sabha's earlier importer.
+
+### Files
+
+Files Slack still hosts come across, up to 50 MB each, as long as a message can hold their kind. The first file goes on its message; each other file follows as a message of its own, from the same person. Search finds a file by its name.
+
+The rest leave a note where they were:
+
+- A file that's too large, or of a kind a message can't hold, leaves "(file: name)".
+- A file kept in Google Drive or the like becomes a link to it.
+- A file deleted in Slack, or one Slack no longer keeps past a free plan's history, leaves a note that says so.
+
+The review counts the files it will download, and the ones that will stay notes and why. On sabha.co, imported files count toward the workspace's storage. Once it's full, the rest stay notes, and their messages still come across.
 
 ### Left out
 
 The review and the summary count what's left out:
 
 - Joins, leaves, topic and purpose changes, and other housekeeping.
-- Files. Each leaves a "(file: name)" note where it was.
 - Canvases, lists and huddle transcripts.
 
 ## People
 
-Everyone who posted, reacted, was mentioned or was in a channel comes across as a person. If someone is already in Sabha with the email address Slack had for them, their existing account is used. Otherwise they get a new account with no password, which joins the channels every new member joins.
+Everyone who posted, reacted, was mentioned or was in a channel comes across as a person. If someone is already in Sabha with the email address Slack had for them, their existing account is used, and they keep their role. Otherwise they get a new account with no password, which joins the channels every new member joins.
 
 | In Slack | In Sabha |
 |---|---|
 | A person | An account they can claim |
+| An owner or admin | A member. The owner can make them an admin afterwards, in [Manage members](/workspace/members/#roles). |
+| A guest | A deactivated account with their history, until an administrator reactivates them as a member |
 | A deleted person | A deactivated account with their real name |
 | A bot or Slackbot | A deactivated bot, with no key or webhook |
 | An author the export doesn't name | One deactivated "Former Slack member" |
 
 ### Claiming an account
 
-Imported people sign in the usual way, with the email address Slack had for them. On a workspace that uses passwords, they click **Forgot your password?**; on one that uses email codes, they ask for a code. Using the email proves the address is theirs.
+Imported people take over their accounts with the email address Slack had for them, which proves the address is theirs.
 
-Deactivated people can't come back through an invite link. [Reactivate](/workspace/members/#deactivate-and-reactivate) them if they should.
+- **On sabha.co**, they join the workspace with its [invite link](/workspace/invitations/), using that email. They become the imported person, with their history and channels, and Sabha tells them who they are when they arrive. Someone imported deactivated comes back active this way.
+- **On your own server**, they sign in the usual way. On a workspace that uses passwords, they click **Forgot your password?**; on one that uses email codes, they ask for a code, and use the latest one in the same browser.
+
+Opening the workspace takes people to General, not to the oldest channel the import brought in.
+
+Deactivated people can't come back through an invite link on your own server. [Reactivate](/workspace/members/#deactivate-and-reactivate) them if they should.
 
 ## Running it again
 
-You can import the same export again, or a newer export of the same Slack workspace. Only what's new comes in, and new messages show as unread to the channel's members. One import runs at a time.
+Under **Import another export**, you can import the same export again, or a newer export of the same Slack workspace. Only what's new comes in, and new messages show as unread to the channel's members. One import runs at a time.
 
-If an import stops partway, start it again from the same page.
+If an import fails partway, the page says so and offers **Start again**, which picks up where it stopped without bringing anything in twice.
 
 <Aside type="caution" title="History from the old importer">
   Sabha's earlier command-line importer kept its history differently, so this one doesn't recognise it. Importing the same Slack workspace again would bring its channels and messages in a second time. The review warns you when your workspace has history from the old importer: delete those channels first, or import a different workspace.
@@ -93,10 +118,11 @@ If an import stops partway, start it again from the same page.
 
 ## Check an export from the command line
 
-To check an export without the browser, run this on your server. It writes nothing:
+On your own server, you can check an export without the browser. From the `sabha` folder, copy it into the app container and check it. It writes nothing:
 
 ```bash
-kamal app exec 'bin/rails "slack:validate[/rails/storage/slack_export.zip]"'
+docker compose cp slack_export.zip sabha-web:/tmp/slack_export.zip
+docker compose exec sabha-web bin/rails "slack:validate[/tmp/slack_export.zip]"
 ```
 
 It takes the ZIP or the folder it unzips to, prints the same report the review shows, and exits with an error when a message would be left out entirely.

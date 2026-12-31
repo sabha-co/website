@@ -11,7 +11,7 @@ One rule holds it together: **the agent only uses words a person stands behind.*
 
 ## Getting started
 
-A new workspace opens with a channel called **Getting started** beside General. There, the agent asks an administrator four things: what the team does, who it does it for, how it earns money, and how the team is organised: its teams or areas, and who leads each. Then it picks a template and drafts an **Overview** from the answers: the page a new hire would read first, which the agent reads before every answer.
+A new workspace opens with a channel called **Getting started** beside General. There, the agent asks an administrator four things: what the team does, who it does it for, how it earns money, and how its teams are organised. Then it picks a template and drafts an **Overview** from the answers: the page a new hire would read first, which the agent reads before every answer.
 
 | Template | For |
 |---|---|
@@ -22,9 +22,20 @@ A new workspace opens with a channel called **Getting started** beside General. 
 | **Research lab** | A research group or lab running studies and publishing results. |
 | **Starter** | Anyone trying out the wiki and the agent, or a team no other template fits. |
 
-The drafts appear as cards under the agent's replies, so you read, fix and confirm them without leaving the channel. Setup is done once someone has confirmed the Overview. Pages such as **How we work** and **Vocabulary** are drafted only when you've said enough, and otherwise fill in over time. The channel then archives itself, and its history stays readable.
+The drafts appear as cards under the agent's replies, so you read, fix and confirm them without leaving the channel. Setup is done once someone has confirmed the Overview. Pages such as **How we work** and **Vocabulary** are drafted only when you've said enough, and otherwise fill in over time. A day after setup is done, the channel archives itself, and its history stays readable.
 
-To change the template later, use **Change template** in **Settings → Agent**.
+To change the template later, open the built-in agent in **Settings → Agents** and use **Change template** under **Team wiki**. Switching adds the new template's sections, and removes the old ones only when they're empty.
+
+## Bring in your existing docs
+
+Once the Overview is confirmed, the agent asks in Getting started whether your team keeps docs in Notion or Google Docs that would help. Paste the links, or say you have none. Setup never waits on them.
+
+- **A few pages at a time.** The agent reworks what the docs say into the wiki's own pages, three at a time, rather than copying each doc into a page. Then it offers **Draft the next 3** or **That's enough**.
+- **Drafts, like everything else.** Each page arrives as a card, and the agent can't use it until someone confirms it.
+- **Docs the whole company can see.** Before it uses a Google Doc that isn't shared with your whole organisation, the agent asks you first. Under a Notion page, it reads at most ten of the pages below it.
+- **A starting point, not a sync.** The pages don't change when the docs do. From then on, you keep them in the wiki.
+
+If nothing can read the links yet, the agent says so and posts a button to connect Notion or Google Workspace with your own account. Once you're back, it starts drafting without being asked again. You can skip those docs instead. Google Workspace needs [its client](/agent/connections/#google-workspace) set up first.
 
 ## Confirm what it writes
 
@@ -38,7 +49,7 @@ Anyone in the workspace can confirm, edit or decline. The card then records who 
 
 The agent knows a page it wrote is waiting, so it won't write a second page on the same subject. But it can't quote a word of that page until someone confirms it.
 
-**To review**, in the wiki, lists every page waiting for a person, oldest first. **Settings → Agent** shows how many are waiting.
+**To review**, in the wiki, lists every page waiting for a person, oldest first. The built-in agent's page in **Settings → Agents** shows how many are waiting.
 
 ## Read and fix pages
 
@@ -48,8 +59,10 @@ Open **Wiki** from the navigation, or follow a link under one of the agent's ans
 - **History** keeps every version of a page, with who wrote it. **Restore this version** brings back any earlier one.
 - **Changes** lists what's happened across the whole wiki, newest first.
 
-In a team, any member can edit a page. In a community, only moderators and administrators edit, confirm, restore or delete pages; everyone else reads them. Only administrators create new ones; the agent proposes new pages for everyone else.
+In a team, any member can edit a page. In a community, only moderators and administrators edit, confirm, restore or delete pages; everyone else reads them. Either way, only administrators create new pages themselves; the agent proposes new pages for everyone else.
 
 ## Take it with you
 
-**Download as markdown**, in **Settings → Agent**, exports the whole wiki as markdown files. The company brain is your team's, in a format any editor can open.
+In **Settings → Import & export**, **Download** beside **The wiki** exports every page as markdown, in one zip. The company brain is your team's, in a format any editor can open.
+
+To hide the company brain and the agent for everyone, see [Turn it off](/agent/#turn-it-off). Nothing in the wiki is deleted.

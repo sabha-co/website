@@ -1,23 +1,37 @@
 ---
 title: Add an app
-description: Create an app, give it a key, choose its channels and decide what it may do.
+description: Add an app from Settings → Apps, give it a key, choose its channels and decide what it may do.
 sidebar:
   order: 1
 ---
 
-Only administrators can add apps. There's no self-service sign-up: an app exists once an administrator creates it, and it can do only what they allow.
+Only administrators can add apps. There's no self-service sign-up: an app exists once an administrator adds it, and it can do only what they allow.
 
-## Create the app
+Agents, the apps people talk to, are added in **Settings → Agents** instead. See [Bring an agent](/apps/ai-agents/). Once added, an agent has the same page and tabs as any app, described below.
+
+## Settings → Apps
+
+**Settings → Apps** lists the apps you have under **In use**, then every product Sabha works with under **Add an app**. Search them, or narrow the list with the tabs:
+
+- **Updates in channels**: tools that post to a channel, such as GitHub Actions, GitLab, Jenkins, Grafana, Alertmanager and Uptime Kuma. Click one, pick the channel under **Post to** and click **Continue**. Sabha makes the app and its [incoming webhook](/apps/incoming-webhooks/) together, then shows the URL (or, for some tools, a token) once with that tool's steps, and waits for the first message to arrive. An app made this way may only post.
+- **Ask Sabha Agent**, named for your agent: tools [the built-in agent](/agent/) can use, such as Linear, Notion and Sentry. These connect the agent to the tool, and make no app. They're listed only while the agent is on. See [Connections](/agent/connections/).
+
+**Add your own** offers two more:
+
+- **Any tool that posts to Slack** does the same as a card under **Updates in channels**, for a tool that isn't listed: if it takes a Slack webhook URL, give it one from Sabha.
+- **Build your own** makes an app for your own code, with messages, commands and buttons. The rest of this page is about apps like that.
+
+## Build your own
 
 <Steps>
   <Step title="Name it">
-    In **Settings → Apps**, click **Add app**, give it a name and click **Create app**. The name is what people see on its messages and in the sidebar.
+    In **Settings → Apps**, click **Add your own**, then **Build your own**. Give it a name and click **Create app**. The name is what people see on its messages and in the sidebar.
   </Step>
   <Step title="Copy the key">
-    The app's page opens on its **API** tab, with the key showing. This is the only time it's shown: Sabha keeps only a hash of it. Copy it now, or follow the setup steps on that tab, which have the key filled in.
+    The app's page opens on its **API** tab, with the key showing. This is the only time it's shown: Sabha keeps only a hash of it. Copy it now, or copy the setup steps on that tab, which have the key filled in.
   </Step>
   <Step title="Put it in channels">
-    On the **Access** tab, pick the channels the app may post in. Adding or removing an app posts a line in the channel so everyone can see it.
+    On the **Access** tab, under **Channels**, pick the channels the app may post in. Adding or removing an app posts a line in the channel so everyone can see it.
   </Step>
   <Step title="Connect the app">
     Give the app the three settings from the **API** tab, below. The tab shows whether the app has connected.
@@ -32,45 +46,59 @@ The **API** tab holds what the app's code needs:
 |---|---|
 | API base URL | `https://chat.example.com/api/v1`. On sabha.co it includes your workspace's path. |
 | WebSocket URL | `wss://chat.example.com/cable`. On sabha.co it ends in `?wid=…`, naming your workspace. It holds no key, so use it exactly as shown. |
-| Key | `sabha_app_…`, sent as `Authorization: Bearer …` on every call. |
+| API key | `sabha_app_…`, sent as `Authorization: Bearer …` on every call and on the WebSocket handshake. A key in the URL is refused. |
 
-**Set up with** switches the steps between **Your own code**, which prints the three settings as environment variables, and the known apps, such as OpenClaw and Hermes, which print the commands to install and connect them. **Ask your agent** turns the same steps into a prompt you can paste into a coding agent.
+**Set up with** switches the steps between **Your own code**, which prints the three settings as environment variables, and the agents Sabha knows how to set up, such as OpenClaw and Hermes, which print the commands to install and connect them. **By hand** shows the steps; **Ask your agent** turns them into a prompt you can paste into a coding agent. **Try it**, under the settings, is a ready-made `curl` that posts to one of the app's channels.
+
+Once the app is connected, the setup folds away behind a line saying so. **Show setup** opens it again.
 
 To get a new key, click **Rotate** beside the key, or **Fill in a new key…** under the setup steps to get the steps with the new key in them. The old key stops working at once, so update the app straight after.
 
 ## Permissions
 
-The **Access** tab has a switch for each thing the key may do. A change applies from the key's next call; the key itself stays the same.
+The **Access** tab has a switch for each thing the key may do, under **What its key can do**. A change applies from the key's next call; the key itself stays the same.
 
 | Permission | On for a new app | Lets the app |
 |---|---|---|
 | Post and react | Yes | Post, edit and delete its own messages, react, send private replies, show drafts and statuses, and answer commands and clicks |
-| Read messages in its channels | Yes | Read history, messages, reactions and search, and hear every message in its channels |
+| Read messages in its channels | Yes | Read history, messages, reactions and search, and hear every message in its DMs and threads, and the edits, deletes and reactions in its channels |
 | See people and channels | Yes | List users, channel members and its channels, and hear when people join or leave the workspace. Each person is only an id, a name and a role. |
+| See email addresses | No | See the email address of each person it can see. For an app that matches people to its own accounts. |
 | Start direct messages | No | Open a DM with anyone in the workspace. Replying in a DM someone else started needs only **Post and react**. |
 | Create and join channels | No | Create channels, join open ones, and rename, archive and change the members of channels it created |
 
-Without **Read messages in its channels**, an app hears only what's said to it: messages that mention it, new messages in its DMs, and its own commands and clicks. With **See people and channels** but not **Read messages in its channels**, it can look people up to mention them without reading anything they've said.
+A new top-level message in a channel reaches an app only when it names the app or `@everyone`, whether **Read messages in its channels** is on or not. Without it, an app hears only what's said to it: messages that mention it, new messages in its DMs, and its own commands and clicks. With **See people and channels** but not **Read messages in its channels**, it can look people up to mention them without reading anything they've said.
 
 Whatever is switched on, an app can't administer the workspace, use `@everyone`, or read a channel it isn't in.
 
 ## Events
 
-The **Events** tab is where you set the app's **outbound webhook**, if it takes events by webhook rather than WebSocket. Once a URL is saved, the tab shows the **signing secret** the app uses to [check each delivery](/apps/events/#verify-every-delivery). Unlike the key, you can come back and read the secret again.
+The **Events** tab is where you set the app's **outbound webhook**, if it takes events by webhook rather than WebSocket. Click **Change** to set the **Webhook URL**, or leave it blank to remove the webhook. Once a URL is saved, the tab shows the **signing secret** the app uses to [check each delivery](/apps/events/#verify-every-delivery). Unlike the key, you can come back and read the secret again.
 
-The tab also shows the last delivery: when the app last accepted one, or why the last one failed. If five events in a row fail every retry, Sabha suspends the webhook, sends the app's owner a direct message, and marks the tab **Suspended**. Resume it there, or save a new URL. A suspended app keeps its channels, its WebSocket events and its API access.
+Some endpoints can't check a signature and ask for a key of their own instead, as a hosted agent's webhook does. Put it in **Sender key (optional)** and Sabha sends it as `Authorization: Bearer …` with each delivery, beside the signature. It needs an `https` URL, and it's never shown again. Saving a new URL clears it, so send a new key with a new URL.
+
+Once a sender key is saved, the tab also asks **What Sabha sends it**:
+
+- **Everything its key allows**, the default: what its permissions let it hear. See [Who hears what](/apps/events/#who-hears-what).
+- **Messages to it**: only new messages that mention it, its DMs, new messages in threads it's in, and edits that add its name. Not `@everyone`, quotes, other edits, deletes, reactions or people joining and leaving. Its commands and clicks still arrive. This suits an app that starts a paid run on every event it gets.
+
+The app can't change this itself, and it never adds to what the key allows.
+
+The tab also shows the last delivery: when the app last accepted one, or why the last one failed. If five events in a row fail every retry, Sabha suspends the webhook, sends the app's owner a direct message, and marks the tab **Suspended**. Events wait meanwhile. Click **Resume** to send the ones still kept, or save a new URL. A suspended app keeps its channels, its WebSocket events and its API access.
 
 Webhook URLs must be on the public internet. Addresses on private and internal networks are refused.
 
 ## Commands and incoming webhooks
 
-- **Commands** lists the [slash commands](/apps/commands/) the app has declared, each with a switch. A command you switch off stays off, even when the app declares its commands again.
+- **Commands** lists the [slash commands](/apps/commands/) the app has declared, each with a switch. A command you switch off stays off, even when the app declares its commands again, and its name is free for another app.
 - **Incoming webhooks** makes [write-only URLs](/apps/incoming-webhooks/) that post into one channel. Each URL is shown once.
 
-## Name and icon
+## Name, icon and what it's for
 
-Click **Edit** at the top of the app's page to rename it or upload an icon. An icon you upload is shown instead of the one the app sets for itself. Remove yours and the app's own comes back.
+Click **Edit** at the top of the app's page to rename it, upload an icon, or say **What it's for**. That line is shown on the app's profile, so people know when to ask it. The app can't set it itself.
+
+An icon you upload is shown instead of the one the app sets for itself. Remove yours and the app's own comes back.
 
 ## Remove an app
 
-**Remove app**, at the bottom of the **Access** tab, stops its key at once. Anything using it starts failing. Messages it already posted stay in their channels.
+**Remove**, at the bottom of the **Access** tab, stops its key at once. Anything using it starts failing. Messages it already posted stay in their channels.

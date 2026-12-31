@@ -48,14 +48,14 @@ People see the app's name and icon with the text so far. When the reply is done,
   </TabItem>
 </Tabs>
 
-- **The app picks the `draft_id`**, a UUID, so opening it again after a lost response shows the same draft, not a second one.
+- **The app picks the `draft_id`**, a UUID, so opening it again after a lost response shows the same draft, not a second one. An id one of the app's posts already carries is refused, since its reply is posted.
 - **Open it where the reply will land**: a channel, or with `parent_message_id` the thread under that message.
 - **Each update sends the whole text so far**, up to 16 KB, not just the new part, so a lost or repeated update costs nothing. `activity` sets a line under it.
 - **Over the API, send one update at a time** and wait for each. Updates sent in parallel can land out of order.
 - **Batch what a model streams** into an update every 250 to 500 milliseconds. Sabha shows about ten text updates a second and drops the rest, since the next carries the same text. An app can make 600 draft calls a minute.
 - **End it only if there's no reply.** Posting anywhere the draft was ends it; only a post carrying its id replaces it in place.
 
-Sabha ends a draft after a minute with no new text, or 10 minutes after it started, so a crashed app doesn't leave one spinning.
+Sabha ends a draft after a minute with no new text (2 minutes with no update while it's only a status), or 10 minutes after it started, so a crashed app doesn't leave one spinning.
 
 ## Set a status
 
@@ -77,5 +77,10 @@ Or over the WebSocket:
 - An app has one status per place: a channel, or a thread with `parent_message_id`. Setting it again changes the line.
 - It clears when the app posts there, when it's set blank or deleted, after 2 minutes with no update, or 10 minutes after it was first set.
 - Setting one answers with a `draft_id`. Post the reply with that as its `client_message_id` to replace the status in place, or open a draft with it to start streaming.
+- Under a channel message, a status or draft also puts an "is replying" pill on the message in the channel, until the reply starts its thread.
 
 An app can update its statuses 120 times a minute.
+
+### Hosted agents
+
+For an agent its maker hosts, added from its card in **Settings → Agents** and set to [**Messages to it**](/apps/events/#messages-to-it), Sabha shows "Working on it" itself as soon as the webhook takes a message, since a run takes several seconds to start. The agent's own status then takes over the line. If neither an answer nor a status comes within 2 minutes, the line says the agent hasn't answered yet.

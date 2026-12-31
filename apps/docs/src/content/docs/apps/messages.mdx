@@ -33,7 +33,7 @@ Sabha answers `201` with the new message's id and a `Location` header.
 
 **Send a `client_message_id` with every post**, a UUID you make: a JSON key, a multipart field, or a query parameter with `text/plain`. If a post times out and you send it again with the same id, Sabha answers `200` with the first post and posts nothing new.
 
-An app can post 60 messages a minute. Past that it gets `429` with a `Retry-After` header.
+A message is at most 256 KB with 100 mentions; past either, or with an attachment Sabha can't find, it's `422` and nothing is posted. An app can post 60 messages a minute and make 120 edits. Past that it gets `429` with `code: "rate_limited"` and a `Retry-After` header in seconds.
 
 ## Mention someone
 
@@ -46,6 +46,8 @@ curl "$API/users/42" -H "Authorization: Bearer $KEY"
 ```
 
 Autocomplete returns up to 20 people, exact name matches first. Apps can't mention `@everyone`.
+
+Without `channel_id`, `GET /users` lists everyone in the workspace, a page at a time with `page` and `per_page` (up to 100). Each person is an id, a name and a role. With the **See email addresses** permission, each also carries `email`, here and in a channel's members, for an app that matches people to its own accounts.
 
 ## Reply in a thread
 
@@ -65,7 +67,7 @@ curl -X PATCH  "$API/messages/10" -H "Authorization: Bearer $KEY" -H "Content-Ty
 curl -X DELETE "$API/messages/10" -H "Authorization: Bearer $KEY"
 ```
 
-An app can edit and delete only its own messages. Another's is `403`.
+An app can edit and delete only its own messages. Another's is `403`, and one in a channel the app can't reach is `404`.
 
 ## React
 
@@ -138,6 +140,16 @@ Pass `next_cursor` back as `before` until `has_more` is false. To catch up, pass
 
 To read a thread, read the thread's channel: its id is the parent's `replies.channel_id`.
 
+### Body formats
+
+A message's `body` comes three ways:
+
+- **`html`** is the text as written. A mention is `<span class="mention" data-user-id="42">@Name</span>`, with `data-everyone="true"` for `@everyone`, and a channel link is `<span class="channel-link" data-channel-id="5">#name</span>`. Link cards are left out, since the link is in the text. Anything else attached, such as an image, shows as it does in Sabha, and the HTML is cleaned as Sabha cleans it on screen.
+- **`plain`** is the text without markup.
+- **`markdown`** keeps links, code and lists. Pass it to a model.
+
+Each one is built for every message read, so ask only for the ones you use with `body_formats`, such as `?body_formats=markdown`, or any of `html`, `plain` and `markdown`. History, single messages and search all take it. With none named, all three come. Events always carry all three.
+
 ## Search
 
 ```bash
@@ -145,3 +157,7 @@ curl "$API/search?q=deploy&channel_ids[]=5&limit=20" -H "Authorization: Bearer $
 ```
 
 Search covers the app's channels. It takes phrases (`"exact phrase"`) and prefixes (`deploy*`), filters by channel, author and time, and pages the same way as history.
+
+## Rate limits for reads
+
+An app can make 600 reads a minute, counted across every `GET` it makes, and 300 searches an hour, which count as reads too. Past either, it gets `429` with `code: "rate_limited"` and a `Retry-After` header in seconds. See [Errors and limits](/apps/reference/#limits).
