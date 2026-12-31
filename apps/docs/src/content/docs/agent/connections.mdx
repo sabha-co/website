@@ -5,31 +5,39 @@ sidebar:
   order: 3
 ---
 
-Connections let the agent look things up in the tools your team already uses: the state of a pull request, an issue's assignee, a Notion page. It reaches each tool through that vendor's own hosted [MCP](https://modelcontextprotocol.io) server.
+Connections let the agent look things up in the tools your team already uses: the state of a pull request, an issue's assignee, a Notion page, last night's deploy. It reaches each tool through that vendor's own hosted [MCP](https://modelcontextprotocol.io) server.
 
 The Sabha team curates the list. You can't add a tool by URL.
 
 | Group | Tools |
 |---|---|
-| **Work tools** | GitHub, Linear, Notion, Google Workspace, Atlassian (Jira and Confluence), Basecamp, Sentry and PostHog |
+| **Work tools** | Linear, GitHub, Notion, Atlassian (Jira and Confluence), Google Workspace, Basecamp, Granola, Paper, Sentry, PostHog, Vercel, Cloudflare, Railway and Supabase |
 | **Web search** | Exa and Firecrawl |
+
+Every work tool takes the team's account and members' own. Web search takes the team's account only.
+
+Connections belong to the built-in agent. Agents your team brings don't use them; they bring their own tools.
 
 ## The team's account
 
-An administrator connects a tool in **Settings → Agent → Connections**: click **Connect**, then sign in at the vendor or paste a token, depending on the tool.
+An administrator connects a tool on the agent's **Connections** tab: in **Settings → Agents**, open **Sabha Agent**, then **Connections**. Click **Connect**, then sign in at the vendor or paste a token, depending on the tool. The same tools show in **Settings → Apps**, under **Ask Sabha Agent**.
 
 Everyone who mentions the agent can reach whatever that account can see, and the answer lands in a channel. So connect an account made for the agent, one that sees only what the whole team should share.
 
-Click a connected tool to see its tools, and switch off any you don't want the agent to use. **Disconnect** turns the tool off for everyone, members' own accounts included, until it's connected again.
+Once a tool is connected, its page suggests a question to try in a channel. It also lists the accounts in use, and the rules for each of its tools under **What Sabha Agent may do**. See [Reads and changes](#reads-and-changes).
+
+**Disconnect** turns the tool off for everyone, members' own accounts included, until it's connected again.
+
+Vercel signs in only from a Sabha it can reach over HTTPS, so a server on localhost can't connect it.
 
 ## Google Workspace
 
 Google Workspace covers Drive, Docs, Sheets, Slides, Calendar and the company directory, with one sign-in. Gmail and Google Chat aren't included.
 
-Google doesn't let Sabha register itself, so an administrator makes a client in Google Cloud first. Click **Connect** next to Google Workspace and follow the three steps on the page:
+Google doesn't let Sabha register itself, so an administrator makes a client in Google Cloud first. Click **Connect** next to Google Workspace and follow the steps on the page:
 
 1. Open Google Cloud's quick setup, signed in as the agent's Google account. It makes the project and the client.
-2. Add the two redirect addresses the page shows to that client.
+2. Add the redirect addresses the page shows to that client.
 3. Paste the client's ID and secret, and click **Save**.
 
 Then click **Sign in** and sign in with the agent's Google account. Members who add their own account use the same client.
@@ -50,7 +58,12 @@ In a community, the team's account serves moderators and administrators only. Wh
 
 ## Reads and changes
 
-- **Reads happen straight away.** Looking something up needs no confirmation.
+Each tool a vendor offers is set to **Allowed**, **Confirm** or **Off**. The rules cover the team's account and every member's own.
+
+- **Reads run straight away.** Looking something up needs no confirmation.
 - **Changes wait for the person who asked.** Before the agent comments, closes an issue or changes anything else, it shows a card with **Confirm** and **Cancel**. Only the person whose question it's acting on can answer it. A request left too long expires; ask again.
+- **Changes that can't easily be undone** run only through the asker's own account. Deleting, merging, deploying and publishing are among them. These tools can be set to **Confirm** or **Off**, never **Allowed**. Ask for one while the agent is on the team's account, and it tells you, privately, to connect your own, with a button to do it.
+
+An administrator can set a change to **Allowed**, so it runs for anyone who asks with no card. Its row warns you when it does. **Off** keeps the tool from the agent altogether.
 
 Under each reply, the agent names the tools it used and whose account it used for each.

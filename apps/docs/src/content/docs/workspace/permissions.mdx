@@ -7,16 +7,23 @@ sidebar:
 
 ## Roles
 
-Everyone in a workspace has one of four roles.
+Everyone in a workspace has one role.
 
 | Role | What it's for |
 |------|-------------|
 | **Member** | Everyone, by default. |
 | **Moderator** | Staff who keep conversations healthy. They can edit and delete anyone's messages, and see banned and deactivated people. In a community, they keep the [company brain](/agent/company-brain/) with the administrators. |
-| **Administrator** | Full control over the workspace: its settings, people, channels and apps. |
-| **Bot** | How an app appears in chat. Only apps have this role. |
+| **Administrator** | Runs the workspace: its settings, every channel, its apps and its people below administrator. The app calls it **Admin**. |
+| **Owner** | The one administrator who also makes, demotes, deactivates and bans administrators. Whoever set up the workspace starts as its owner. |
+| **Bot** | How apps and agents appear in chat. Only they have this role. |
 
 Administrators change people's roles in **Settings → Members**. See [Manage members](/workspace/members/#roles). The Bot role can't be given to a person.
+
+### The owner
+
+A workspace has exactly one owner, who is also an administrator. Ownership moves only when the owner hands it to an administrator, from **Settings → Members**; the owner then becomes an administrator. See [Hand over the workspace](/workspace/members/#hand-over-the-workspace).
+
+Nobody can change the owner's role, deactivate them or ban them. On sabha.co, the owner can't leave the workspace until they've handed it on.
 
 ## Channels
 
@@ -32,23 +39,43 @@ Administrators change people's roles in **Settings → Members**. See [Manage me
 
 | Channel type | Create | Read | Change | Delete |
 |-----------|--------|------|--------|--------|
-| **Open** | Anyone¹ | Members | Its creator or an administrator | Its creator or an administrator |
-| **Closed** | Anyone¹ | Members | Its creator or an administrator | Its creator or an administrator |
-| **Forum** | Anyone¹ | Members | Its creator or an administrator | Its creator or an administrator |
+| **Open** | Anyone¹ | Members | Its managers or an administrator | An administrator |
+| **Closed** | Anyone¹ | Members | Its managers or an administrator | An administrator |
+| **Forum** | Anyone¹ | Members | Its managers or an administrator | An administrator |
 | **Direct message** | Anyone² | The people in it | Not applicable | Anyone in it |
-| **Thread** | Any member of the channel it starts from³ | Members of that channel | Its creator or an administrator | Its creator or an administrator |
+| **Thread** | Any member of the channel it starts from³ | Members of that channel | Its starter or an administrator | Its starter or an administrator |
 
 1. Unless the workspace limits channel creation to administrators. See [Workspace permissions](#workspace-permissions).
 2. Unless the workspace limits new direct messages to administrators.
 3. Threads start from a message in an open or closed channel. Direct messages, threads and forum posts can't have threads of their own.
 
+Changing a channel means renaming it, editing its description, adding and removing its members, and archiving it. Archiving takes the channel out of everyone's sidebar and stops new messages; its history stays readable and searchable. Deleting a channel takes every message in it too, so only administrators delete; managers archive instead. The workspace's first channel can't be deleted.
+
 In a forum, any member can start a post. Only the post's author or an administrator can edit its title or mark it solved. Anyone who can see a post can copy its link.
 
-Open channels set to auto-join include everyone already in the workspace and everyone who joins later. The workspace's first channel can't be deleted.
+### Channel managers
+
+Open channels, closed channels and forums have managers. Whoever creates a channel is its first manager. In the channel's **Members** tab, a manager or an administrator can **Make manager** or **Remove manager** beside each person, and each manager shows a **Manager** label. A channel's last manager stays one until they appoint someone else or leave. Administrators run every channel without being its managers.
+
+Leaving a channel ends managing it, and rejoining doesn't bring it back.
+
+### Open and closed
+
+A manager can make an open channel closed. Only an administrator can open a closed channel, because that shows its whole history to the workspace.
+
+Administrators see every closed channel in **Browse channels**, and can join any of them. A manager can remove anyone from a closed channel, administrators included.
+
+### Everyone's in this channel
+
+**Everyone's in this channel**, in an open channel's settings, adds everyone in the workspace now and everyone who joins later. Only an administrator can turn it on or off. Its managers see it, read-only, when it's on. Forums always include everyone.
 
 ### Leaving a channel
 
-Leaving a channel hides it from your sidebar. Your past messages stay where they were. The last person in a closed channel can't leave it; delete the channel instead.
+Leaving a channel takes it out of your sidebar and gives up access to it. You can join an open channel again; for a closed one, someone has to add you back. Your past messages stay where they were. To keep a channel without seeing it in your sidebar, use **Hide from sidebar** in its settings instead.
+
+When you leave a closed channel or are removed from it, its messages leave your Saved list and Activity. If you're added back, your saved messages return.
+
+The last person in a closed channel can't leave it; delete the channel instead.
 
 ## Messages
 
@@ -60,9 +87,11 @@ Leaving a channel hides it from your sidebar. Your past messages stay where they
 | Edit someone else's | Moderators and administrators |
 | Delete someone else's | Moderators and administrators |
 
+Deleting a message that has replies leaves a "[Message deleted]" row in its place, so its thread stays in the channel.
+
 ## Managing people
 
-Only administrators can change roles, deactivate, ban, unban and reactivate people. Moderators can see the lists of banned and deactivated people, but can't change them. See [Manage members](/workspace/members/).
+Administrators change the roles of members and moderators, and deactivate, ban, unban and reactivate them. Making someone an administrator, and doing any of these to an administrator, is for the owner alone. Nobody does them to the owner, or to themselves. Moderators can see the lists of banned and deactivated people, but can't change them. See [Manage members](/workspace/members/).
 
 ### Blocks and bans
 

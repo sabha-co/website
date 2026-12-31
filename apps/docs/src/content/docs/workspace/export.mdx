@@ -5,15 +5,17 @@ sidebar:
   order: 6
 ---
 
-A workspace on sabha.co can leave whenever you like, with everything in it. **Settings → About** shows where it runs and how much of its storage it's using. Administrators find **Export**, the move and **Delete workspace** there too.
+A workspace on sabha.co can leave whenever you like, with everything in it. **Settings → About** shows where it runs. Administrators also see how much of its storage it's using, and the move.
+
+**Export**, **Leave** and **Delete workspace** are on the workspace's page in your sabha.co account, under **Workspaces**. **Export**, in Settings → About, opens it.
 
 sabha.co runs on shared infrastructure, without guaranteed backups or uptime. A team that needs those can move the workspace to a server of its own.
 
 ## Move to a server of your own
 
-[Sabha Cloud Deploy](https://cloud.sabha.co) runs a Sabha server for you, with backups, updates and your own domain. In **Settings → About**, under **Give your workspace a server of its own**, click **Move** to move it there:
+[Sabha Cloud Deploy](https://cloud.sabha.co) runs a Sabha server for you, with backups, updates and your own domain. In **Settings → About**, under **Give your workspace a server of its own**, click the **Move** button to move it there:
 
-- Everything moves: channels, messages, files and apps.
+- Everything moves: channels, messages, files, the company brain, the agent and apps.
 - Everyone keeps signing in with sabha.co, and old links forward to the new server.
 - The workspace is offline for a few minutes at the end, while the last of it copies.
 - Once it has moved, it's deleted from sabha.co.
@@ -24,15 +26,17 @@ Moving is done from a computer, not a phone.
 
 ## Export
 
-**Export** packs up the workspace, with its chat and files, and emails a download link to the administrator who asked. The link works for 24 hours after the email is sent.
+**Export** packs up the workspace, with its chat, files and company brain, and emails a download link to the administrator who asked. The link works for 24 hours after the email is sent. Model provider keys aren't included, so connect yours again in Settings after loading it.
+
+**Settings → Import & export** also downloads the company brain on its own, every page as markdown in one zip.
 
 ### Load an export onto your own server
 
-An export loads into a new self-hosted Sabha, before anyone has set it up. [Deploy Sabha](/self-hosting/deploy/), copy the archive into its storage folder, and load it:
+An export loads into a new self-hosted Sabha, before anyone has set it up. [Deploy Sabha](/self-hosting/deploy/) up to starting it, then, from the `sabha` folder on the server, copy the archive in and load it:
 
 ```bash
-scp workspace.tar.gz root@your-server:/disk/sabha/
-kamal app exec 'bin/rails workspace:import ARCHIVE=/rails/storage/workspace.tar.gz'
+docker compose cp workspace.tar.gz sabha-web:/rails/storage/workspace.tar.gz
+docker compose exec sabha-web bin/rails workspace:import ARCHIVE=/rails/storage/workspace.tar.gz
 ```
 
 It takes the archive or the folder it unpacks to. Sabha refuses an archive when:
@@ -48,6 +52,6 @@ Members can keep signing in with sabha.co once the server is linked to it, or si
 
 ## Leave a workspace
 
-Anyone can leave a workspace on sabha.co from **Settings → About**. Their messages stay, and they need a new invite to come back.
+Anyone can leave a workspace on sabha.co from its page in their sabha.co account. Their messages stay, and they need a new invite to come back.
 
-The last administrator can't leave. Make someone else an administrator first, in [Manage members](/workspace/members/#roles).
+The owner can't leave. Make an admin the owner first, in [Manage members](/workspace/members/#hand-over-the-workspace).

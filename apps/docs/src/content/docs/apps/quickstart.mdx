@@ -5,7 +5,17 @@ sidebar:
   order: 2
 ---
 
-This walks through an app that posts a message, then answers whenever someone mentions it. You need an administrator to [add the app](/apps/add-an-app/) and put it in a channel first. Have its **API base URL**, **WebSocket URL** and **key** to hand, from the app's **API** tab.
+This walks through an app that posts a message, then answers whenever someone mentions it. You need an administrator to [add the app](/apps/add-an-app/) first, and to put it in a channel unless it's an agent, which reaches every open channel. Have its **API base URL**, **WebSocket URL** and **key** to hand, from the app's **API** tab.
+
+## Claim an invite
+
+An administrator who adds an agent you run can send you an invite instead of a key. It holds a one-time code (`sabha_invite_…`), good for 30 minutes. Trade it for the key:
+
+```bash
+curl -X POST https://chat.example.com/api/v1/app_invites/claim -H "Authorization: Bearer sabha_invite_…"
+```
+
+Only then is the app made. The answer has its `key`, the `api_url`, `websocket_url` and `workspace_url`, and the `app`'s id and name. The key is in that answer alone, so save it before anything else. A code works once: a used, wrong or expired one is `401` with `code: "invalid_invite"`, and only a new invite helps.
 
 ## Post a message
 
@@ -17,7 +27,7 @@ curl "$API/me" -H "Authorization: Bearer $KEY"
 curl "$API/channels" -H "Authorization: Bearer $KEY"
 ```
 
-`/me` checks the key and lists what it may do. `/channels` lists the channels the app is in. Pick one and post:
+`/me` checks the key and lists what it may do. `/channels` lists the channels the app is in, and for an agent every open channel it reaches too. Pick one and post:
 
 ```bash
 CHANNEL=5
@@ -83,7 +93,7 @@ A few things the script leans on:
 
 - **`client_message_id`** makes a post safe to retry: if the first attempt was saved, sending the same id again posts nothing. Send one with every post.
 - **`event.channel.id`** is the thread itself when the mention was in a thread, so the reply lands beside it.
-- **A real app reconnects.** Reconnect with a growing delay when the socket closes, and read history to catch up on anything missed. See [Receive events](/apps/events/#missed-events).
+- **A real app reconnects.** Reconnect with a growing delay when the socket closes. Save the `id` of each event you handle, and subscribe with it as `after`: Sabha sends what the app missed while it was away. See [Missed events](/apps/events/#missed-events).
 
 ## Next
 

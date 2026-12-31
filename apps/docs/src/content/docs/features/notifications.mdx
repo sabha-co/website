@@ -9,7 +9,7 @@ Sabha reaches you in four places:
 
 - **Activity**, inside Sabha, lists your mentions, thread replies, reactions to your messages and messages of yours someone forwarded.
 - **Push notifications** arrive on your phone or computer, even when Sabha is closed. See [Install and push notifications](/features/push-notifications/).
-- **Missed-notification email** collects the mentions and direct messages you missed while away into one email.
+- **Missed-notification email** collects the mentions and direct messages you haven't read into one email.
 - **The weekly digest** is a Tuesday recap of what happened in the workspace.
 
 ## What reaches you where
@@ -17,7 +17,7 @@ Sabha reaches you in four places:
 | What happened | Activity | Push | Email |
 |---|---|---|---|
 | Someone @mentioned you, or used `@everyone` | Yes | Yes | Yes |
-| Someone @mentioned you in a thread or forum post you don't follow | Yes | | |
+| Someone @mentioned you in a thread or forum post you don't follow | Yes | Yes | Yes |
 | Someone sent you a direct message | | Yes | Yes |
 | A new message in a channel set to **All notifications** | | Yes | |
 | A reply in a thread or forum post you follow | Yes | Yes | |
@@ -42,23 +42,29 @@ You can also mute a channel from its **⋯** menu in the sidebar, or change its 
 
 You follow a thread or forum post when you start it, reply to it, or wrote the message it started from. To follow one without replying, click the bell at the top of the thread or [post](/features/forums/#follow-a-post).
 
+An @mention in a thread or post you don't follow reaches you as your level for its channel says, so a muted or hidden channel stays quiet. It doesn't make you follow it: later replies don't notify you unless you reply or follow it yourself.
+
 Nobody is notified about their own messages, and people who have [blocked](/workspace/permissions/#blocks-and-bans) each other aren't notified about each other.
 
 ## Push notifications
 
 Turn push on for a device in your notification preferences, under **This browser**: click **Turn on**. **Push notifications**, in the same preferences, turns push off or on for all your devices at once.
 
-You won't get a push for a channel you're looking at right now. If you have it open on any device, Sabha knows you've seen the message.
+You won't get a push for a channel, thread or post you're looking at right now. If you have it open on any device, Sabha knows you've seen the message.
 
 ## Missed-notification email
 
-If you're away from Sabha, the mentions and direct messages you miss are collected and sent as one email, instead of one email each.
+Direct messages and @mentions you haven't read are collected and sent as one email, instead of one email each.
 
 - Turn it on with **Email for missed messages** in your notification preferences. It's off by default.
 - Choose **How often**: **Hourly** or **Daily**.
-- "Away" means you haven't had Sabha open in this workspace for the past hour.
-- If you come back before the email goes out, it's cancelled: you've seen the messages already.
+- A message is collected as soon as it arrives, unless you have its conversation open.
+- When the email is due, anything you've read since is left out, whether you read it in its conversation or in Activity. If you've read everything, no email is sent.
+- If only messages from the last hour (or day) are left, the email waits until the oldest of them is an hour (or a day) old, so you're never emailed about a message that just arrived.
+- Being online doesn't stop the email: a message you leave unread is still emailed.
 - Anything that no longer applies when the email is due is left out: a deleted message, a channel you've left, someone you've blocked.
+
+Each conversation in the email links to the first message you missed, and shows the latest three with a count of the rest. The button opens the workspace.
 
 The subject line never names the sender or the channel. Those appear only inside the email.
 
@@ -83,7 +89,7 @@ Both kinds of email are off for the whole workspace until an administrator turns
 - **Send missed-notification emails**
 - **Send the weekly workspace digest**
 
-On a self-hosted workspace, these settings stay unavailable until email is set up: set `RESEND_API_KEY` and verify your sending domain with [Resend](https://resend.com). See [Deploy Sabha](/self-hosting/deploy/#configuration).
+On a self-hosted workspace, these settings stay unavailable until email is set up: set `RESEND_API_KEY` and verify your sending domain with [Resend](https://resend.com). See [Deploy Sabha](/self-hosting/deploy/#email). Setting `NOTIFICATION_EMAILS_DISABLED=true` on the server turns both off and hides these settings. Sign-in codes and password resets still send.
 
 Sabha doesn't automatically stop emailing addresses that bounce or report spam. Resend keeps its own suppression list for those.
 

@@ -21,11 +21,11 @@ curl -X PUT "$API/profile/commands" -H "Authorization: Bearer $KEY" -H "Content-
 - Up to 25 commands per app. `{ "commands": [] }` clears them.
 - `GET /profile/commands` reads the list back, with whether each command is `enabled`.
 
-An administrator can switch any command off on the app's **Commands** tab. It stays off when the app declares again, and frees its name for another app.
+An administrator can switch any command off on the app's **Commands** tab. It stays off when the app declares again, and frees its name for another app. Removing an app removes its commands, so their names are free too.
 
 ## What people see
 
-Typing `/` at the start of the message box lists the commands of the apps in the channel, beside Sabha's own. Commands work in channels, DMs and threads the app is in. In forums and their posts, a `/` is just text.
+Typing `/` at the start of the message box lists the commands of the apps in the channel, beside Sabha's own. Commands work in channels, DMs and threads the app is in, and an agent's also work in every open channel it reaches. In forums and their posts, a `/` is just text.
 
 Running a command doesn't post what was typed. The person sees a private "Waiting for *your app*…" line until the app answers.
 
@@ -35,6 +35,8 @@ Running a command doesn't post what was typed. The person sees a private "Waitin
 {
   "id": "a1b2c3d4-…",
   "event": "command",
+  "workspace": { "name": "Acme", "url": "https://chat.example.com/" },
+  "app": { "user_id": 99 },
   "command": "/deploy",
   "text": "main <@7>",
   "user_id": 1,
@@ -55,6 +57,10 @@ Answer within 15 seconds, in one of three ways:
 - **On the WebSocket**, send a `message` command on the `AppEventsChannel` subscription whose `data` is `{ "action": "answer", "id": "<the event's id>", "text": "Deployed" }`. A refused answer comes back as `answer_refused`.
 - **Later**, post to the `response_url`, as for a [click](/apps/cards/#answer-with-response_url).
 
-The answer is private to the person who ran the command, unless it says `"response_type": "in_channel"`. After 15 seconds with no answer, their line says the app didn't answer.
+The answer is private to the person who ran the command, unless it says `"response_type": "in_channel"`. There's nothing to replace, so `replace_original` and `delete_original` are `422`.
+
+Only the first inline answer within 15 seconds counts, and it spends one of the `response_url`'s five uses. Any other is dropped, and nothing is posted for a webhook that fails or answers late. After 15 seconds with no answer, the person's line says the app didn't answer.
+
+Commands are never kept for [missed events](/apps/events/#missed-events): someone was waiting.
 
 Each person can run 10 commands a minute.

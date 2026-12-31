@@ -1,13 +1,13 @@
 ---
 title: Manage members
-description: Change roles, give badges, and deactivate, reactivate or ban people.
+description: Change roles, hand over the workspace, give badges, and deactivate, reactivate or ban people.
 sidebar:
   order: 3
 ---
 
-**Settings → Members** lists everyone in the workspace, grouped into administrators, moderators and members, with apps listed last. Search by name at the top. When anyone has been deactivated or banned, tabs for **Deactivated** and **Banned** appear beside **All**.
+**Settings → Members** lists everyone in the workspace, grouped under **Owner**, **Admins**, **Moderators** and **Members**, with apps and agents listed last. Search by name at the top. When anyone has been deactivated or banned, moderators and administrators see tabs for **Deactivated** and **Banned** beside **All**.
 
-Everyone can see the member list. Only administrators can change it: click **Manage** beside someone to open their menu.
+Everyone can see the member list. Administrators change it: click someone's role, beside their name, to open their menu.
 
 ## Roles
 
@@ -15,9 +15,14 @@ Everyone can see the member list. Only administrators can change it: click **Man
 |---|---|
 | **Member** | Everyone, by default |
 | **Moderator** | People who keep conversations healthy. They can edit and delete anyone's messages, and see who has been deactivated or banned. |
-| **Administrator** | Full control: the workspace's settings, people, channels and apps |
+| **Admin** | Runs the workspace: its settings, every channel, its apps, and the people who aren't admins |
+| **Owner** | The one admin who also makes, demotes, deactivates and bans admins |
 
-Pick a role in someone's menu to change it. Administrators can't change their own role. What each role can do is set out in [Roles and permissions](/workspace/permissions/).
+Pick a role in someone's menu to change it. Administrators can change members and moderators; only the owner can make someone an admin or change an admin's role. Roles you can't give are greyed out. Nobody can change their own role, or the owner's. What each role can do is set out in [Roles and permissions](/workspace/permissions/).
+
+## Hand over the workspace
+
+The owner can hand the workspace to an admin. Open the admin's menu, choose **Owner**, and confirm. They become the owner, and you become an admin. To hand it to a member, make them an admin first.
 
 ## Badges
 
@@ -28,9 +33,11 @@ A badge is a short label beside someone's name everywhere they appear, such as *
 
 ## Deactivate and reactivate
 
-**Deactivate** in someone's menu stops them signing in. Everything they wrote stays where it is.
+**Deactivate** in someone's menu stops them signing in. Everything they wrote stays where it is. Their one-to-one direct messages close until they're back; group direct messages carry on for everyone else.
 
 To bring them back, open the **Deactivated** tab and click **Reactivate**. They can sign in again with their old account.
+
+Only the owner can deactivate an admin, and nobody can deactivate the owner.
 
 ## Ban
 
@@ -38,4 +45,4 @@ To bring them back, open the **Deactivated** tab and click **Reactivate**. They 
 
 To let someone back in, open the **Banned** tab and click **Unban**.
 
-For one person who doesn't want to hear from another, [blocking](/workspace/permissions/#blocks-and-bans) is enough, and needs no administrator.
+Only the owner can ban an admin, and nobody can ban the owner. For one person who doesn't want to hear from another, [blocking](/workspace/permissions/#blocks-and-bans) is enough, and needs no administrator.

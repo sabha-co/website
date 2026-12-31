@@ -14,7 +14,7 @@ curl "$API/channels/5"             -H "Authorization: Bearer $KEY"   # one chann
 curl "$API/channels/5/members"     -H "Authorization: Bearer $KEY"   # who's in it
 ```
 
-A channel the app isn't in is `404`, as if it didn't exist. Lists page with `page` and `per_page`, up to 100.
+A channel the app can't reach is `404`, as if it didn't exist. An agent reaches every open channel without joining, so its list has those too. See [Where an agent works](/apps/ai-agents/#where-an-agent-works). Lists page with `page` and `per_page`, up to 100.
 
 With the **Create and join channels** permission, an app can join open channels and create its own:
 
@@ -27,7 +27,7 @@ curl -X POST "$API/channels" -H "Authorization: Bearer $KEY" -H "Content-Type: a
 
 `type` is `open` or `closed`. Only the app that created a channel can rename it (`PATCH /channels/:id`), archive it (`DELETE /channels/:id`), or add and remove its members (`POST /channels/:id/members` with `{ "user_id" }`, `DELETE /channels/:id/members/:user_id`). If the workspace lets only administrators create channels, apps get `403`.
 
-Leaving a channel needs no permission.
+Leaving a channel needs no permission. An agent can't leave an open channel it reaches without being a member: that's `422`.
 
 ## Direct messages
 
@@ -42,7 +42,7 @@ Sabha answers `201` for a new DM and `200` for one that already exists, both wit
 
 ### Letting people message the app
 
-An app's profile has `direct_messages`, off until the app turns it on. While it's off, the app has no **Message** button on its profile, the new-message picker doesn't offer it, and a DM the app starts is read-only for the people in it. Turn it on for an app that holds conversations:
+An app's profile has `direct_messages`, off until the app turns it on. An agent added in **Settings → Agents** has it on from the start. While it's off, the app has no **Message** button on its profile, the new-message picker doesn't offer it, and a DM the app starts is read-only for the people in it. Turn it on for an app that holds conversations:
 
 ```bash
 curl -X PATCH "$API/profile" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
@@ -57,7 +57,9 @@ curl "$API/me" -H "Authorization: Bearer $KEY"
 
 `/me` checks the key and answers with the app's `id` and `name`, its `permissions`, whether it takes `direct_messages`, and its workspace's `name` and `url`. Check `permissions` at start-up to see what the app may do.
 
-`PATCH /profile` changes any of `name`, `webhook_url` and `direct_messages`.
+`PATCH /profile` changes any of `name`, `webhook_url`, `webhook_sender_key` and `direct_messages`. A hosted agent sends its webhook's address this way. The sender key is never returned; see [Events](/apps/add-an-app/#events).
+
+What the app is for, shown on its profile, is written by an administrator under **Edit** on its page in Settings. The app can't set it.
 
 ### Icon
 

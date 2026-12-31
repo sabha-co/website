@@ -17,11 +17,12 @@ Check `code`, not `error`: the wording can change.
 
 | `code` | Status | When |
 |---|---|---|
-| `validation_failed` | 422 | Bad parameters, a card Sabha doesn't support, a blank body |
+| `validation_failed` | 422, 400 | Bad parameters, a card Sabha doesn't support, a blank body. `400` when a required parameter is missing or the wrong shape. |
 | `already_reacted` | 422 | The app already reacted with this emoji |
 | `missing_permission` | 403 | The key doesn't have the [permission](/apps/add-an-app/#permissions) this call needs. `needed` names it. |
 | `forbidden` | 403 | Allowed by the key but not here: another app's message, a channel the app didn't create, DMs limited to administrators |
-| `not_found` | 404 | A channel the app isn't in, or something that doesn't exist |
+| `not_found` | 404 | A channel the app can't reach, or something that doesn't exist |
+| `invalid_invite` | 401 | An invite code that's used, wrong or expired. Only a new invite helps. |
 | `rate_limited` | 429 | Over a limit. Retry after `Retry-After`. |
 | `workspace_offline` | 503 | The workspace is offline for a moment, such as while it moves. Retry after `Retry-After`. |
 | `service_unavailable` | 503 | File storage is down |
@@ -51,6 +52,10 @@ Each operation in the OpenAPI spec (`/api/v1/openapi.json`) has an `x-sabha-idem
 | What | Limit |
 |---|---|
 | Posts | 60 a minute per app |
+| Edits | 120 a minute per app |
+| Message | 256 KB and 100 mentions |
+| Reads | 600 a minute per app, across every `GET` |
+| Searches | 300 an hour per app, also counted as reads |
 | Private replies | 60 a minute per app |
 | Draft calls | 600 a minute per app |
 | Status updates | 120 a minute per app |
@@ -65,12 +70,18 @@ Each operation in the OpenAPI spec (`/api/v1/openapi.json`) has an `x-sabha-idem
 | Metadata | One per message; 8 KB, 10 levels |
 | `response_url` | 5 uses within 30 minutes |
 | Attachment URLs in events | 1 hour |
-| Webhook delivery | 10 seconds to connect; 300 seconds for an event Sabha may post a reply to, 30 for others; 10 retries |
+| Webhook delivery | 10 seconds to connect; 300 seconds for an event Sabha may post a reply to, 30 for others; 10 retries, then kept for catch-up |
 | Webhook suspension | After 5 events in a row fail every retry |
-| Missed events | The last 100, for up to 5 minutes, on the extended WebSocket protocol |
+| Missed events | Message, reaction and person events, kept 3 days |
+| Read-back page | 200 events at most |
+| Invite code | One use, within 30 minutes |
+
+Past a limit on its own calls, an app gets `429` with `code: "rate_limited"` and a `Retry-After` header in seconds. An incoming webhook answers `429` with the body `rate_limited`.
 
 ## API changes
 
 The apps API is `v1`, and can still change before it's frozen. Each change that breaks an app is listed here, newest first.
 
+- **18 December 2026: a webhook's JSON answer only acknowledges.** Answering a mention with `200` and `application/json` used to post the body into the channel as a file. Now JSON, such as `{ "ok": true }`, only acknowledges. See [Reply in the response](/apps/events/#reply-in-the-response).
+- **12 December 2026: a message's HTML is the text as written.** `body.html`, in reads and events alike, no longer carries the web app's own markup or raw attachment tags. A mention is `<span class="mention" data-user-id="…">@Name</span>`, a channel link `<span class="channel-link" data-channel-id="…">#name</span>`, and link cards are left out. Reads also take `body_formats`: a body it doesn't name is absent, and with none named all three come as before. See [Body formats](/apps/messages/#body-formats).
 - **25 November 2026: rooms are channels.** Every path, field and event that said room now says channel. `/api/v1/rooms` is `/api/v1/channels`, `room` and `room_id` are `channel` and `channel_id`, `parent_room_id` is `parent_channel_id`, and the command event's `room_name` is `channel_name`. The old paths answer `404`.

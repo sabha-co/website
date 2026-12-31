@@ -7,11 +7,11 @@ sidebar:
 
 The agent thinks with a model from a provider you choose, such as Anthropic, OpenAI or Google. The provider runs the model; Sabha keeps the knowledge, the permissions and the reply. Switching models or providers changes nothing in the company brain.
 
-Both live in **Settings → Agent → Model**.
+Both live on the agent's **Model** tab: in **Settings → Agents**, open **Sabha Agent** (or whatever your team renamed it), then **Model**.
 
 ## The free trial on sabha.co
 
-A workspace on sabha.co starts with Sabha's free trial: a model key Sabha manages, so the agent answers from the first day. It shows under **Providers** as **Sabha's free trial**, with what's left of it.
+A workspace on sabha.co starts with Sabha's free trial: a model key Sabha manages, so the agent answers from the first day. It shows under **Providers** as **Sabha's free trial**, with what's left of it. While the trial is your only provider, Sabha picks the model. Connect a provider of your own to choose one.
 
 When the trial ends, the agent stops answering until you connect a provider of your own, or move the workspace to [Sabha Cloud Deploy](/workspace/export/). Chat and the wiki keep working either way.
 
@@ -21,7 +21,7 @@ A self-hosted workspace has no trial. Connect a provider before the agent can an
 
 <Steps>
   <Step title="Open the form">
-    In **Settings → Agent → Model**, click **Connect a provider**.
+    On the agent's **Model** tab, click **Connect a provider**.
   </Step>
   <Step title="Pick the provider">
     Choose one of the providers below, and paste its API key.
@@ -39,7 +39,7 @@ A self-hosted workspace has no trial. Connect a provider before the agent can an
 | **OpenRouter** | An OpenRouter key. OpenRouter serves models from many providers through one key. |
 | **OpenAI-compatible server** | The address of a server on the internet that answers the OpenAI chat API, and its key if it needs one. |
 
-Connect one key per provider. To use a new key, choose **Replace key** on the provider's row.
+Connect one key per provider. To use a new key, choose **Replace key** on the provider's row, or **Edit** for an OpenAI-compatible server.
 
 ## Choose the model
 
@@ -49,7 +49,7 @@ On an OpenAI-compatible server, type the model's name as the server knows it, su
 
 ## Spending
 
-You pay the provider directly, on your own account with them. To cap what the agent can spend, set a limit on the key at the provider. If the account runs out of credit, the agent stops answering and **Settings → Agent** says so. Top up the account, then click **Resume**.
+You pay the provider directly, on your own account with them. To cap what the agent can spend, set a limit on the key at the provider. If the account runs out of credit, the agent stops answering and its page in **Settings → Agents** says so. Top up the account, then click **Resume** at the top of that page.
 
 ## Remove a provider
 

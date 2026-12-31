@@ -7,9 +7,11 @@ sidebar:
     label: The agent
 ---
 
-Every workspace comes with one agent, shared by everyone in it, whether it's a team or a community. It's called **Sabha Agent** until an administrator renames it. It answers from the [company brain](/agent/company-brain/), the wiki your team writes and corrects. It can also look things up in [the tools you connect](/agent/connections/), such as GitHub, Linear or Notion.
+Every workspace comes with one agent built in, shared by everyone in it, whether it's a team or a community. It's called **Sabha Agent** until an administrator renames it. It answers from the [company brain](/agent/company-brain/), the wiki your team writes and corrects. It can also look things up in [the tools you connect](/agent/connections/), such as GitHub, Linear or Notion.
 
-The agent is built in. To bring an AI bot you already run, such as OpenClaw or Hermes, [add it as an app](/apps/ai-agents/) instead.
+The agent is on in every workspace from the start. An administrator can [turn it off](#turn-it-off).
+
+Your team can also bring agents it already runs, such as OpenClaw, Hermes or Devin. See [agents your team brings](/apps/ai-agents/). They work in every open channel too, but only the built-in agent answers from the company brain and uses the connections on these pages.
 
 ## Ask it something
 
@@ -21,7 +23,11 @@ Mention the agent in any open channel:
 
 It replies in a thread under your message. Keep talking to it in that thread: once it has replied there, it answers each message in the thread without another mention.
 
-It reads open channels without being added to them, so it reaches every channel anyone on the team can join, including ones made later. Closed channels, forum posts and direct messages never reach it. If an open channel becomes closed, the agent loses it at once.
+It reads open channels without being added to them, so it reaches every channel anyone on the team can join, including ones made later. Closed channels and forums never reach it. If an open channel becomes closed, the agent loses it at once.
+
+### In a direct message
+
+You can also message the agent directly. In your own DM with it, every message is a question for it, with no mention needed, and each one starts a thread of its own. There it only reads: it never proposes a wiki page or changes anything in a connected tool. A group DM with the agent in it doesn't reach it.
 
 ## Every answer shows where it came from
 
@@ -35,7 +41,7 @@ Under each reply, the agent lists what it used:
 The agent can propose changes, but nothing it proposes takes effect until a person says yes.
 
 - **A wiki page** it drafts or changes shows up as a card under its reply, with **Confirm**, **Edit** and **Not now**. Until someone confirms the change, the agent can't use it to answer anyone. See [Confirm what it writes](/agent/company-brain/#confirm-what-it-writes).
-- **A change in a connected tool**, such as closing an issue, waits for the person who asked to press **Confirm**. See [Reads and changes](/agent/connections/#reads-and-changes).
+- **A change in a connected tool**, such as closing an issue, waits for the person who asked to press **Confirm**. A change that can't easily be undone, such as deleting or merging, runs only through the asker's own account, never the team's. See [Reads and changes](/agent/connections/#reads-and-changes).
 
 ## In a community
 
@@ -47,15 +53,15 @@ In a community, the company brain is your product's docs. Moderators and adminis
 
 ## Settings
 
-Administrators look after the agent in **Settings → Agent**. It has three tabs:
+Administrators look after the agent in **Settings → Agents**. The page lists the built-in agent first, marked **Built in**, then any agents your team brings. Click the built-in agent to open its page. It has three tabs:
 
 | Tab | What it holds |
 |---|---|
-| **Overview** | Its standing instructions, and the state of the company brain. |
+| **Overview** | Its standing instructions, and the state of the company brain: how many pages it has, how many wait for review, and its template. |
 | **Model** | The AI model it runs on, and the providers it can use. See [Model and providers](/agent/model/). |
-| **Connections** | The tools it can reach with the team's account. See [Connections](/agent/connections/). |
+| **Connections** | The tools it can reach, and what it may do in each. See [Connections](/agent/connections/). |
 
-The top of the page shows whether the agent is answering. If it isn't, the page says why, such as no model provider connected or a provider's account out of credit, and offers the fix. While it's off, a mention gets a one-line note instead of an answer.
+The top of the page shows whether the agent is answering. If it isn't, the page says why, such as no model provider connected or a provider's account out of credit, and offers the fix. While it's off, a mention gets a one-line note instead of an answer, shown only to the person who asked.
 
 ### Name and color
 
@@ -63,10 +69,20 @@ The top of the page shows whether the agent is answering. If it isn't, the page 
 
 ### Standing instructions
 
-The agent reads its standing instructions before every reply. Use them to say how it should talk, what to focus on and what to stay out of. Only administrators can change them.
+The agent reads its standing instructions before every reply. Use them to say how it should talk, what to focus on and what to stay out of. Only administrators can change them, with **Edit** under **How it talks**.
 
 **Let it suggest** asks the agent to propose a voice and a name of its own, in a channel with the administrators.
 
 ### Pause
 
-**Pause** stops new answers for everyone. Anything it's already writing finishes first. **Resume** turns it back on.
+**Pause** stops new answers for everyone. Anything it's already writing finishes first. **Resume** turns it back on. The company brain stays open while it's paused.
+
+### Turn it off
+
+To turn the agent off for the whole workspace, an administrator switches off **Use the built-in agent and wiki** in **Settings → Identity**, under **AI teammate**. The agent and the company brain are then hidden for everyone:
+
+- **Wiki** leaves the navigation, and **Connections** leaves everyone's own settings.
+- Nobody can mention the agent, and a DM with it says it's turned off.
+- In **Settings → Agents**, its row says **Off** and leads back to **Identity**.
+
+Nothing is deleted. Turn it back on and its settings, model provider and wiki come back as they were. Agents your team brings keep working either way.

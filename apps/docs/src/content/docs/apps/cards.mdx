@@ -38,7 +38,7 @@ When a card has blocks, Sabha reads the card's own words for search, previews an
 | `context` | Up to 10 small texts and images |
 | `image` | `image_url`, `alt_text`, and an optional `title` |
 | `rich_text` | Slack's rich text: sections, lists, quotes and code, with styles, links and emoji |
-| `markdown` | Standard Markdown, up to 12,000 characters across the message |
+| `markdown` | Standard Markdown, up to 12,000 characters across the message. A message of only these reads as ordinary text, with no card around it. |
 | `divider` | A line |
 | `table` | Up to 100 `rows` of up to 20 cells, each `raw_text`, `raw_number` or `rich_text`. The first row is the header; a column of numbers lines up right. Optional `column_settings` per column: `align` and `is_wrapped`. A wide table scrolls inside the card. |
 | `data_visualization` | A `title` and a `chart`: `bar`, `line` or `area` with 1 to 12 `series` over `axis_config.categories`, or `pie` with 1 to 12 `segments`. Each value is a number within 10^15 of zero, and each shows on hover. Up to 2 charts a message. |
@@ -108,6 +108,8 @@ Sabha sends the app a `block_actions` event:
 {
   "id": "a1b2c3d4-…",
   "event": "block_actions",
+  "workspace": { "name": "Acme", "url": "https://chat.example.com/" },
+  "app": { "user_id": 99 },
   "user": { "id": 1, "name": "Alice", "role": "member" },
   "channel": { "id": 5, "name": "General" },
   "message": { "id": 10, "url": "https://chat.example.com/channels/5@10" },
@@ -120,7 +122,7 @@ It's Slack's `block_actions`, with `message.id` where Slack has `message.ts`. `a
 
 Sabha reads a button's `value` from the saved message, not from the browser. It checks that a choice was one of the card's options, that a person, channel or conversation is one the clicker may pick, and that a multi-select holds no more than `max_selected_items`. What the card starts on goes back with any change, even from someone who couldn't pick it themselves. That's all it checks. Treat `value` as untrusted: sign anything that authorises something sensitive, and enforce single use or expiry in the app.
 
-Each person can click 30 times a minute.
+Each person can click 30 times a minute. Clicks are never kept for [missed events](/apps/events/#missed-events): someone was waiting.
 
 ## Answer with `response_url`
 

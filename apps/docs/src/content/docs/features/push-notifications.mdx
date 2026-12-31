@@ -37,7 +37,9 @@ What you're notified about depends on each channel's notification level. See [No
 
 Messages are cut to 200 characters. Clicking a notification opens the conversation: a channel at your first unread message, a forum with the post open at the reply. It opens in the Sabha window you're using if one has focus, or in a new one.
 
-You won't get a push for a channel you're looking at right now.
+You won't get a push for a channel, thread or post you're looking at right now.
+
+Once you've read a channel on another device, its notifications here close too, at the latest the next time Sabha opens on this device. Notifications for threads and forum posts stay.
 
 ## Badge
 
@@ -49,18 +51,20 @@ Once you've turned notifications on, Sabha shows its own offline page instead of
 
 ## For administrators: setting up push
 
-Push notifications need a VAPID key pair, which lets your server prove its identity to the browsers' push services. Generate one:
+A self-hosted Sabha sends push notifications with no setup. Push needs a VAPID key pair, which lets your server prove its identity to the browsers' push services, and Sabha makes one from `SECRET_KEY_BASE`.
+
+To use a pair of your own, generate one:
 
 ```bash
 npx web-push generate-vapid-keys
 ```
 
-Set the two keys as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` and deploy. See [Deploy Sabha](/self-hosting/deploy/#configuration). Sabha gives the push services your sending address, `MAILER_FROM_EMAIL`, as its contact.
+Set the two keys as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in `.env` and run `docker compose up -d`. A pair you set is used instead of the one Sabha makes. See [Deploy Sabha](/self-hosting/deploy/#advanced). Sabha gives the push services your sending address, `MAILER_FROM_EMAIL`, as its contact.
 
 <Aside type="caution" title="Keep the keys stable">
-  Each device's subscription is tied to your public key. If you change the keys, everyone needs to turn push notifications on again.
+  Each device's subscription is tied to your public key. If the keys change, everyone needs to turn push notifications on again. That includes changing `SECRET_KEY_BASE` while Sabha makes the keys from it. If you already set a pair of your own, keep it.
 </Aside>
 
-To skip pushes for a channel someone is already looking at, Sabha asks its WebSocket server, AnyCable, who's online. This needs AnyCable-Go 1.6.9 or newer. If Sabha can't reach AnyCable, it falls back to a rougher check, and someone who was online in the last few minutes may miss a push.
+To skip pushes for a channel someone is already looking at, Sabha asks its WebSocket server, AnyCable, who's online. The Docker Compose setup runs a version of AnyCable that can answer. If Sabha can't reach AnyCable, it falls back to a rougher check, and someone who was online in the last few minutes may miss a push.
 
 The installed app takes its name from the workspace's name, its theme color from the accent, and its icon from the logo. See [Name, logo and email](/workspace/identity/).

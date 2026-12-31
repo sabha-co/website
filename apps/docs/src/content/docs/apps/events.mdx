@@ -24,11 +24,13 @@ Act on events through the API. The socket itself takes only two things from the 
 
 While the socket is subscribed, people see the app as online. Reconnect with a growing delay when it closes.
 
-### Missed events
+Each subscribe is sent what the app missed while it was away. To pick up right after the last event you handled, put its `id` in the identifier as `after`:
 
-On AnyCable's extended protocol (`actioncable-v1-ext-json`), an app that reconnects can ask for what it missed: subscribe again, then send a `history` command with `"history": { "since": <unix seconds> }`. Sabha keeps the last 100 events for up to 5 minutes, and loses them if the WebSocket server restarts. If the server answers `reject_history`, ask once more with `since` alone, then fall back to reading history.
+```json
+{ "command": "subscribe", "identifier": "{\"channel\":\"AppEventsChannel\",\"after\":\"<id>\"}" }
+```
 
-On the plain protocol nothing is replayed. Either way, for a longer gap, read each channel's messages with `after` set to the last one you saw. See [Read history](/apps/messages/#read-history).
+See [Missed events](#missed-events).
 
 ## Webhook
 
@@ -102,11 +104,21 @@ Check each delivery before trusting it, using the **signing secret** from the **
   </TabItem>
 </Tabs>
 
+### A key of its own
+
+Some endpoints can't check a signature and ask callers for a key instead, as a hosted agent's webhook trigger does. Save that key as the webhook's **sender key**, on the app's **Events** tab or as `webhook_sender_key` in `PATCH /profile`, and every delivery also carries `Authorization: Bearer <key>` beside the signature.
+
+The webhook URL must be `https`. The key is encrypted and never shown or returned again. Changing the URL clears it, so send a new URL with its key.
+
 ### Retries
 
-Sabha waits 10 seconds to connect. A delivery that fails is retried up to 10 times, with growing gaps. Each retry has a new `X-Sabha-Delivery` but the same event `id`, so deduplicate on the `id`. After the last retry the event is dropped.
+Sabha waits 10 seconds to connect. A delivery that fails is retried up to 10 times, with growing gaps. Each retry has a new `X-Sabha-Delivery` but the same event `id`, so deduplicate on the `id`.
 
-If the endpoint stays down, the app's owner gets a direct message. After five events in a row fail every retry, the webhook is suspended until an administrator resumes it. See [Add an app](/apps/add-an-app/#events).
+An event Sabha may [post a reply to](#reply-in-the-response) is retried only when the app can't have acted on it: a refused or dropped connection, or a `429`, `502` or `503`. Any other error, such as a `500`, gets one try.
+
+After the last try the event waits, and goes out once the endpoint accepts a delivery again. See [Missed events](#missed-events).
+
+If the endpoint stays down, the app's owner gets a direct message. After five events in a row fail every retry, the webhook is suspended: events wait rather than go there, until an administrator resumes it, which sends the events still kept. See [Add an app](/apps/add-an-app/#events).
 
 ### Reply in the response
 
@@ -115,9 +127,9 @@ For a message or reaction that reaches the app because it was mentioned, or was 
 | The app answers | Sabha |
 |---|---|
 | `200` with `text/plain` or `text/html`, up to 100 KB | Posts the body as the reply |
-| `200` with any other content type | Posts the body as a file |
-| `200` with an empty body | Does nothing |
-| Nothing within the timeout | Posts "Failed to respond within 300 seconds" |
+| `200` with any other content type but JSON | Posts the body as a file |
+| `200` with `application/json`, or an empty body | Does nothing: it's an acknowledgement, such as `{ "ok": true }` |
+| Nothing within the timeout | Posts "Failed to respond within 300 seconds", or "Couldn't connect within 10 seconds" if it never connected |
 
 So a one-endpoint app needs no API calls at all:
 
@@ -132,7 +144,7 @@ post "/sabha" do
 end
 ```
 
-Return an empty `200` and use the API when the reply needs a thread, a mention or buttons. Clicks never reply this way.
+Return an empty `200` and use the API when the reply needs a thread, a mention or buttons. Clicks and [missed events](#missed-events) never reply this way.
 
 ## Events
 
@@ -145,6 +157,7 @@ Return an empty `200` and use the API when the reply needs a thread, a mention o
 | `block_actions` | Someone used one of the app's [buttons or menus](/apps/cards/#the-click-event) |
 | `command` | Someone ran one of the app's [slash commands](/apps/commands/) |
 | `user_created`, `user_deleted` | Someone joins or leaves the workspace. Has no channel. |
+| `events_dropped` | Events may have been lost before the app got them. See [Missed events](#missed-events). |
 
 A `message_created` event:
 
@@ -152,6 +165,9 @@ A `message_created` event:
 {
   "event": "message_created",
   "id": "0b6c4c7e-5d1e-4f4e-9a52-6a1f1c2d3e4f",
+  "workspace": { "name": "Acme", "url": "https://chat.example.com/" },
+  "app": { "user_id": 99 },
+  "reason": "mention",
   "user": { "id": 1, "name": "Alice", "role": "member", "url": "https://chat.example.com/users/1" },
   "channel": {
     "id": 5, "name": "General", "type": "Open",
@@ -160,7 +176,11 @@ A `message_created` event:
   },
   "message": {
     "id": 10,
-    "body": { "html": "<p>Hey @DeployBot, ship it?</p>", "plain": "Hey @DeployBot, ship it?", "markdown": "Hey @DeployBot, ship it?" },
+    "body": {
+      "html": "<p>Hey <span class=\"mention\" data-user-id=\"99\">@DeployBot</span>, ship it?</p>",
+      "plain": "Hey @DeployBot, ship it?",
+      "markdown": "Hey @DeployBot, ship it?"
+    },
     "has_attachment": false,
     "attachment": null,
     "mentionees": [{ "id": 99, "name": "DeployBot", "role": "bot" }],
@@ -174,11 +194,16 @@ A `message_created` event:
 }
 ```
 
-- **`id`** is the event's own. It's the same on the WebSocket, the webhook and every retry, so deduplicate on it.
+- **`id`** is the event's own. It's the same on the WebSocket, the webhook, every retry and every replay, and for every app that hears it, so deduplicate on it.
+- **`workspace`** names where the event is from, as `GET /me` does. Every event has it, commands and clicks included. On sabha.co it also has an `id`, the workspace's number, which outlives a rename: an app serving several workspaces from one webhook keys them by host and `id`. A self-hosted install is one workspace and has no `id`; tell it apart by its `url`.
+- **`app.user_id`** is the app's own user, on every event, commands and clicks included, so it can tell its own messages and mentions apart.
+- **`reason`** says why the app hears a message or reaction event: `mention` (a new message names it, or an edit adds its name), `direct_message`, `thread` (one it's in), `everyone`, `quote` (a message quotes one of its own) or `read_messages` (it reads the channel). More may be added. `user_*` events carry none.
 - **`user.role`** is `member`, `moderator`, `administrator` or `bot`. Check it to tell people from other apps.
 - **`channel.type`** is `Open`, `Closed`, `Direct` or `Thread`. In a thread, `message.thread` is `{ id, parent_message_id, parent_channel_id }`. A message with a thread under it has `message.replies` as `{ channel_id, count }`.
-- **`mentions_app`** is true when the message names this app, not just `@everyone`.
+- **`message.body`** has the same `html`, `plain` and `markdown` as a [message you read](/apps/messages/#body-formats). In `html`, a mention is a `span` with the person's `data-user-id`.
+- **`mentions_app`** is true on `message_created` when the message names this app, not just `@everyone`. Other events leave it out: an edit that adds the app's name arrives with `reason` `mention`.
 - **`message.blocks`** and **`message.metadata`** appear when the message has a [card](/apps/cards/) or [metadata](/apps/messages/#attach-metadata).
+- **`replay`** is `true` on an event sent again after the app was away, and absent on a live one.
 - **Attachments** carry a signed URL that lasts an hour. Download it promptly.
 - **Every URL is absolute.** Use `channel.messages_url` rather than building URLs.
 
@@ -186,11 +211,49 @@ A `message_created` event:
 
 | Where | The app hears |
 |---|---|
-| An open or closed channel it's in | New messages that mention it or `@everyone`; every edit, delete and reaction |
+| An open or closed channel it's in | New messages that mention it or `@everyone`, and edits that add a mention of it; every other edit, delete and reaction |
 | A DM or thread it's in | Every message |
-| A thread it isn't in, under a channel it's in | New messages that mention it by name. Replying joins it to the thread. |
+| A thread it isn't in, under a channel it's in | New messages that mention it by name, and edits that add its name. Hearing one doesn't join it to the thread; replying does. |
+| An open channel an agent reaches without joining, and the threads under it | New messages that mention it by name, and edits that add its name. Then every message in a thread it has replied in. |
 | Anywhere | Clicks on its own controls, runs of its own commands, and people joining or leaving |
 
-Without the **Read messages in its channels** permission, an app hears only what's said to it: mentions, new messages in its DMs, and its own clicks and commands. People joining and leaving need **See people and channels**.
+Without the **Read messages in its channels** permission, an app hears only what's said to it: mentions, edits that add a mention of it, new messages in its DMs, and its own clicks and commands. People joining and leaving need **See people and channels**.
 
-Two rules hold everywhere. An app never hears its own messages. And another app's message reaches yours only when it mentions yours by name, so two apps can't answer each other forever.
+Two rules hold everywhere. An app never hears its own messages. And another app's message reaches yours only when it mentions yours by name, even in a DM or thread, so two apps can't answer each other forever.
+
+A thread member that can no longer read the channel above it, because that channel was made private or it left, hears nothing more from the thread.
+
+### Where an agent works
+
+An agent, an app added under **Settings → Agents**, reaches every open channel and the threads under them without joining: channels made later too. A channel made private is cut off at once. There it can read, search, post and run its commands, and `GET /channels` lists those channels, but it hears only what names it, as in the table above.
+
+It never joins a channel on its own, since a membership would send it everything said there. Private channels, forums and DMs still need someone to add it on its **Access** tab. Its key's permissions still apply: without **Read messages in its channels** it can't read history anywhere.
+
+### Messages to it
+
+An administrator can narrow what Sabha sends an app whose webhook has a [key of its own](#a-key-of-its-own), on its **Events** tab under **What Sabha sends it**:
+
+- **Everything its key allows**, the default, is the table above.
+- **Messages to it** sends only a new message that names the app or is in its DM or a thread it's in, and an edit that adds its name. Not `@everyone`, quotes, other edits, deletes, reactions or people joining and leaving. It suits an app that starts a paid run on each event.
+
+Without **Read messages in its channels**, thread messages that don't name the app still don't reach it. Clicks and commands arrive either way. The choice applies to the WebSocket, the webhook and missed events alike, and never adds to what the key allows. An app can't change it.
+
+## Missed events
+
+Sabha keeps each message, reaction and person event it sends an app for 3 days. An event counts as delivered once it reaches the app on either transport: an open socket took it, the webhook answered `2xx`, or the app read it back. An app never acknowledges anything.
+
+- **On the WebSocket**, each subscribe is sent what never reached the app, plus what was sent around the time its last socket went away, while a dead socket still looked connected. Subscribe with `after`, the `id` of the last event you handled, to also get everything after it, and nothing again from before it.
+- **On a webhook**, an event whose retries ran out, or that came while the webhook was suspended, waits. The next delivery the endpoint accepts, or resuming the webhook, sends what's waiting, oldest first. A replay the endpoint declines with a `4xx` is passed over; a `5xx`, `408`, `429` or no answer stops the catch-up until the next delivery gets through. None of it counts toward suspension. A replay's answer is never posted in the channel, so reply through the API.
+- **Read it back** with `GET /deliveries?after=<id>`: oldest first, the events that never reached the app and everything after the one named. Page with `next_after` and `limit` (up to 200) while `has_more` is true. What's returned counts as delivered, so always name `after`: naming the same event reads it again, while a retry without it skips what the lost answer held. Any app key can call it.
+
+A replay is the event as the app would hear it now, with the `id` it first had and `"replay": true`, so an edited message comes with its new text. Nothing comes for a channel the app has since left, a permission it lost, or a message since deleted: its `message_deleted` comes instead. New events keep going out live meanwhile, so a replay can arrive after a newer event. Skip any `id` you've handled.
+
+When events were lost before the app got them, or `after` names an event that isn't kept, `events_dropped` comes first. Its `before` is the time before which events may be missing:
+
+```json
+{ "event": "events_dropped", "id": "…", "workspace": { … }, "app": { "user_id": 99 }, "before": "2026-12-16T09:00:00Z" }
+```
+
+Read back what you need for the channels you care about, with [history](/apps/messages/#read-history) from that time. Clicks and commands are never kept or replayed: a person was waiting, and a `response_url` lasts only 30 minutes.
+
+On AnyCable's extended protocol (`actioncable-v1-ext-json`), the `history` command still returns the last 100 events of up to 5 minutes. Catch-up covers that and more, so an app using both gets some events twice and skips them by `id`.
