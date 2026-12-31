@@ -34,7 +34,7 @@ See [Missed events](#missed-events).
 
 ## Webhook
 
-Set a URL on the app's **Events** tab and Sabha posts each event to it as JSON, with these headers:
+Set a URL on the app's **Events** tab (an agent's **Connection** tab) and Sabha posts each event to it as JSON, with these headers:
 
 ```
 Content-Type:      application/json
@@ -49,7 +49,7 @@ X-Sabha-Timeout:   300
 
 ### Verify every delivery
 
-Check each delivery before trusting it, using the **signing secret** from the **Events** tab:
+Check each delivery before trusting it, using the **signing secret** from the **Events** tab (under **Details** on an agent's **Connection** tab):
 
 1. Read the raw body and `X-Sabha-Timestamp`.
 2. Reject it if the timestamp is more than 300 seconds from now.
@@ -106,7 +106,7 @@ Check each delivery before trusting it, using the **signing secret** from the **
 
 ### A key of its own
 
-Some endpoints can't check a signature and ask callers for a key instead, as a hosted agent's webhook trigger does. Save that key as the webhook's **sender key**, on the app's **Events** tab or as `webhook_sender_key` in `PATCH /profile`, and every delivery also carries `Authorization: Bearer <key>` beside the signature.
+Some endpoints can't check a signature and ask callers for a key instead, as a hosted agent's webhook trigger does. Save that key as the webhook's **sender key**, on the app's **Events** tab (an agent's **Connection** tab) or as `webhook_sender_key` in `PATCH /profile`, and every delivery also carries `Authorization: Bearer <key>` beside the signature.
 
 The webhook URL must be `https`. The key is encrypted and never shown or returned again. Changing the URL clears it, so send a new URL with its key.
 
@@ -225,7 +225,7 @@ A thread member that can no longer read the channel above it, because that chann
 
 ### Where an agent works
 
-An agent, an app added under **Settings → Agents**, reaches every open channel and the threads under them without joining: channels made later too. A channel made private is cut off at once. There it can read, search, post and run its commands, and `GET /channels` lists those channels, but it hears only what names it, as in the table above.
+An agent, an app added under **Settings → Agents**, reaches every open channel and the threads under them without joining: channels made later too. A channel made private is cut off at once. There it can read, search, post and run its commands, and `GET /channels` lists those channels, but at first it hears only what names it; see [Messages to it](#messages-to-it).
 
 It never joins a channel on its own, since a membership would send it everything said there. Private channels, forums and DMs still need someone to add it on its **Access** tab. Its key's permissions still apply: without **Read messages in its channels** it can't read history anywhere.
 
@@ -235,6 +235,8 @@ An administrator can narrow what Sabha sends an app whose webhook has a [key of 
 
 - **Everything its key allows**, the default, is the table above.
 - **Messages to it** sends only a new message that names the app or is in its DM or a thread it's in, and an edit that adds its name. Not `@everyone`, quotes, other edits, deletes, reactions or people joining and leaving. It suits an app that starts a paid run on each event.
+
+Every agent has the same choice, under **What it's sent** on its **Access** tab, and starts on **Messages to it**. Its other choice, **Everything in channels it's added to**, is the table above for the channels someone added it to.
 
 Without **Read messages in its channels**, thread messages that don't name the app still don't reach it. Clicks and commands arrive either way. The choice applies to the WebSocket, the webhook and missed events alike, and never adds to what the key allows. An app can't change it.
 

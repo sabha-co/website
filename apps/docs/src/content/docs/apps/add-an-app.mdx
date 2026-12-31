@@ -7,7 +7,7 @@ sidebar:
 
 Only administrators can add apps. There's no self-service sign-up: an app exists once an administrator adds it, and it can do only what they allow.
 
-Agents, the apps people talk to, are added in **Settings → Agents** instead. See [Bring an agent](/apps/ai-agents/). Once added, an agent has the same page and tabs as any app, described below.
+Agents, the apps people talk to, are added in **Settings → Agents** instead. See [Bring an agent](/apps/ai-agents/). An agent's page is simpler than an app's, with **Access** and **Connection** tabs; see [An agent's page](/apps/ai-agents/#an-agents-page). The tabs below are an app's.
 
 ## Settings → Apps
 
@@ -56,7 +56,7 @@ To get a new key, click **Rotate** beside the key, or **Fill in a new key…** u
 
 ## Permissions
 
-The **Access** tab has a switch for each thing the key may do, under **What its key can do**. A change applies from the key's next call; the key itself stays the same.
+The **Access** tab has a switch for each thing the key may do, under **What its key can do**. A change applies from the key's next call; the key itself stays the same. An agent's page offers these as three levels, with the switches under **Choose permissions**; see [What it can do](/apps/ai-agents/#what-it-can-do).
 
 | Permission | On for a new app | Lets the app |
 |---|---|---|
@@ -73,7 +73,7 @@ Whatever is switched on, an app can't administer the workspace, use `@everyone`,
 
 ## Events
 
-The **Events** tab is where you set the app's **outbound webhook**, if it takes events by webhook rather than WebSocket. Click **Change** to set the **Webhook URL**, or leave it blank to remove the webhook. Once a URL is saved, the tab shows the **signing secret** the app uses to [check each delivery](/apps/events/#verify-every-delivery). Unlike the key, you can come back and read the secret again.
+The **Events** tab is where you set the app's **outbound webhook** (an agent's is on its **Connection** tab), if it takes events by webhook rather than WebSocket. Click **Change** to set the **Webhook URL**, or leave it blank to remove the webhook. Once a URL is saved, the tab shows the **signing secret** the app uses to [check each delivery](/apps/events/#verify-every-delivery). Unlike the key, you can come back and read the secret again.
 
 Some endpoints can't check a signature and ask for a key of their own instead, as a hosted agent's webhook does. Put it in **Sender key (optional)** and Sabha sends it as `Authorization: Bearer …` with each delivery, beside the signature. It needs an `https` URL, and it's never shown again. Saving a new URL clears it, so send a new key with a new URL.
 
