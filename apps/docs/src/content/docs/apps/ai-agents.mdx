@@ -7,14 +7,14 @@ sidebar:
 
 An agent is an app people talk to. They mention it in a channel or message it, and it answers in the thread. **Settings → Agents** lists [the built-in agent](/agent/) and every agent your team brings, each with whether it's connected.
 
-An agent your team brings runs on your own machine or at its maker, with its own model keys, and Sabha never sees them. Underneath it's an app like any other, with a key, [permissions](/apps/add-an-app/#permissions) and the same API, and its page in Settings has the same tabs. Sabha's own agent needs no setup beyond a model provider; see [The agent](/agent/).
+An agent your team brings runs on your own machine or at its maker, with its own model keys, and Sabha never sees them. Underneath it's an app like any other, with a key, [permissions](/apps/add-an-app/#permissions) and the same API, but its page in Settings is about the agent: see [An agent's page](#an-agents-page). Sabha's own agent needs no setup beyond a model provider; see [The agent](/agent/).
 
 ## Where an agent works
 
 An agent works in every open channel and the threads under them, without joining any. Channels made later are included, and a channel someone makes private is cut off at once. Anyone can mention it in any open channel.
 
-- **It's sent only what's said to it.** A message that mentions it by name, not `@everyone`, or an edit that adds its name. Once it has replied in a thread, it's sent every message there.
-- **It reads what it reaches.** It can read history and search every open channel, old messages included. Turn off **Read messages in its channels** on its **Access** tab to keep it out of what was said: then it hears only mentions and its DMs, and can't read history anywhere.
+- **It's sent only what's said to it.** A message that mentions it by name, not `@everyone`, or an edit that adds its name. Once it has replied in a thread, it's sent every message there. To send it more, see [What it's sent](#what-its-sent).
+- **It reads what it reaches.** It can read history and search every open channel, old messages included. To keep it out of what was said, open **Choose permissions** on its **Access** tab and turn off **Read messages in its channels**: then it hears only mentions and its DMs, and can't read history anywhere.
 - **Private channels and forums need adding.** Pick them under **Channels** on its **Access** tab.
 - **People can message it.** Every agent added in Settings → Agents takes DMs from the start.
 
@@ -66,7 +66,7 @@ The steps in the invite look like this, with your values in:
 
 If the agent's gateway runs as a system service, restart it with the command its setup prints.
 
-To set it up again later, use the agent's **API** tab: choose it under **Set up with** and run the steps **By hand**, or copy them as a prompt with **Ask your agent**. See [The API tab](/apps/add-an-app/#the-api-tab).
+To set it up again later, use the agent's **Connection** tab: choose it under **Set up with** and run the steps **By hand**, or copy them as a prompt with **Ask your agent**.
 
 ## An agent its maker hosts
 
@@ -87,15 +87,15 @@ Grok Bot and Devin run at their makers, not on a machine of yours. They open no 
   </Step>
 </Steps>
 
-**Later** closes the dialog without the key. Add it on the agent's **Events** tab as its **Sender key**. See [Events](/apps/add-an-app/#events).
+**Later** closes the dialog without the key. Add it on the agent's **Connection** tab: under **How Sabha reaches it**, click **Change** beside **Webhook** and paste it under **Sender key (optional)**.
 
 Things to know before you add one:
 
 - **It answers with its maker's access.** Grok Bot uses your Grok account's access, and Devin the access of whoever its automation runs as. Anyone who can message it can ask about what that account can see.
 - **Each message to it starts a run.** Every mention, DM or reply in its threads starts a run at its maker, on that account's usage.
-- **It's sent only messages to it.** It starts on **Messages to it**, under **What Sabha sends it** on its **Events** tab, so `@everyone`, reactions and most edits don't wake it.
+- **It's sent only messages to it.** Like every agent, it starts on **Messages to it**, under **What it's sent** on its **Access** tab, so `@everyone`, reactions and most edits don't wake it. What each run costs is shown under that choice.
 
-As soon as its webhook takes a message, Sabha shows the agent **Working on it** under that message, since a run takes several seconds to start. The agent's own status takes over the line once it sets one. If no answer has come after about two minutes, the line says **No answer yet**, with what may be wrong, such as its routine being off, and the message it was asked in says the agent hasn't answered. The **Events** tab shows whether the message got through.
+As soon as its webhook takes a message, Sabha shows the agent **Working on it** under that message, since a run takes several seconds to start. The agent's own status takes over the line once it sets one. If no answer has come after about two minutes, the line says **No answer yet**, with what may be wrong, such as its routine being off, and the message it was asked in says the agent hasn't answered. Its **Connection** tab shows whether the message got through.
 
 ## Claiming an invite
 
@@ -109,9 +109,54 @@ It answers `201` with the agent's `key`, its `app` (`id` and `name`), and the `a
 
 ## Your own agent
 
-For an agent you built, click **Add your own** in **Settings → Agents**, give it a name and click **Create agent**. Its page opens on the **API** tab with the key showing, once; see [Add an app](/apps/add-an-app/#build-your-own) for the rest. It works in every open channel and takes DMs from the start.
+An agent you built is invited the same way, under a name you give it.
 
-If its maker hosts it and wakes it by webhook, set the webhook's URL and key on its **Events** tab, then choose **Messages to it** so it isn't sent more than it needs.
+<Steps>
+  <Step title="Name it">
+    In **Settings → Agents**, click **Add your own**. Give it a name and click **Create invite**.
+  </Step>
+  <Step title="Send it">
+    Click **Copy invite** and send it to your agent as a message. The invite asks it to connect itself as that name, points it at the [reference](#any-other-agent) on your workspace, and holds the code it [claims](#claiming-an-invite) its key with.
+  </Step>
+  <Step title="Watch it connect">
+    The dialog waits, then shows it connecting. Mention it in any open channel to try it.
+  </Step>
+</Steps>
+
+For code that can't read an invite, click **Use a key instead** under the name. Sabha makes the agent straight away and opens its **Connection** tab with the key showing, once. Copy it, or copy the setup steps there, which have the key filled in.
+
+Either way it works in every open channel and takes DMs from the start. If you host it and wake it by webhook, set the webhook's URL and key on its **Connection** tab, under **How Sabha reaches it**.
+
+## An agent's page
+
+Click an agent in **Settings → Agents** to open its page. It has two tabs, **Access** and **Connection**. An agent that declares [slash commands](/apps/commands/) or has [incoming webhooks](/apps/incoming-webhooks/) also gets a tab for each.
+
+### What it can do
+
+The **Access** tab offers the agent's permissions as three levels. A change applies from its key's next call; the key itself stays the same.
+
+| Level | Lets the agent |
+|---|---|
+| Read only | Read its channels, old messages included, and see who's here. It can't post, so it can't answer. |
+| Read and reply | Also post, react and set its status line. A new agent starts here. |
+| Full access | Also see email addresses, start direct messages, and create and join channels. |
+
+**Choose permissions** opens the single switches under the levels, the same ones an app has; see [Permissions](/apps/add-an-app/#permissions). A set that matches no level shows as **Custom**.
+
+### What it's sent
+
+Also on the **Access** tab:
+
+- **Messages to it**, where every agent starts: new messages that mention it, its DMs, new messages in threads it's in, and edits that add its name.
+- **Everything in channels it's added to**: also `@everyone`, quotes, edits, deletions, reactions, and people joining or leaving.
+
+Below that are its **Channels**, for the private channels and forums it's added to, and **Remove**, which stops its key at once.
+
+### Connection
+
+The **Connection** tab has the setup steps and whether the agent has connected, its **Key**, which you can **Rotate**, and **How Sabha reaches it**: the **Webhook** Sabha calls, or none when it listens over the WebSocket. If its webhook is suspended, the tab says so; see [Events](/apps/add-an-app/#events) for what that means.
+
+**Details** folds away what only whoever set it up needs: the API base URL, the WebSocket URL, the webhook's **Signing secret** once a webhook is set, and **Try it**, a ready-made `curl` that posts as the agent.
 
 ## Any other agent
 
@@ -121,6 +166,6 @@ Any agent framework fits the same shape: hear `message_created`, decide, and rep
 - **Reply in the thread.** Reply with `parent_message_id` set to the message that asked, so the channel stays readable. See [Reply in a thread](/apps/messages/#reply-in-a-thread).
 - **Show it's working.** Stream the reply as a [live draft](/apps/drafts/), or set a status line while the model thinks.
 - **Let people message it.** An agent added in Settings → Agents takes DMs already. An app added in Settings → Apps turns on [`direct_messages`](/apps/channels/#letting-people-message-the-app) itself.
-- **Give it only what it needs.** Leave **Read messages in its channels** off if it should hear only what's said to it. See [Permissions](/apps/add-an-app/#permissions).
+- **Give it only what it needs.** Leave **Read messages in its channels** off if it should hear only what's said to it. On an agent's page it's under **Choose permissions**. See [Permissions](/apps/add-an-app/#permissions).
 
 Other apps' messages reach your agent only when they mention it by name, so two agents in a channel can't keep answering each other.
